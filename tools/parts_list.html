@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>รายการอุปกรณ์และการต่อสาย · เครื่องวัดคุณภาพน้ำ</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Loma", "Noto Sans Thai", Tahoma, sans-serif; font-size: 11.5pt; line-height: 1.55; color: #102a32; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 2mm; color: #0b5f6a; }
+  h2 { font-size: 14pt; margin: 7mm 0 2.5mm; padding: 1.5mm 3mm; background: #0b7480; color: #fff; border-radius: 2mm; break-after: avoid; }
+  h3 { font-size: 12pt; margin: 4mm 0 1.5mm; color: #0b5f6a; break-after: avoid; }
+  p { margin: 1mm 0 2mm; }
+  .sub { color: #587480; font-size: 10.5pt; }
+  table { width: 100%; border-collapse: collapse; margin: 1mm 0 2mm; font-size: 10.5pt; }
+  th, td { border: 0.3mm solid #b9cdd3; padding: 1.3mm 2mm; vertical-align: top; text-align: left; }
+  th { background: #e3f1f3; font-weight: bold; }
+  tr { break-inside: avoid; }
+  td.c, th.c { text-align: center; white-space: nowrap; }
+  .note { background: #fff6e0; border-left: 1.2mm solid #e0a020; padding: 2mm 3mm; margin: 2mm 0; font-size: 10.5pt; break-inside: avoid; }
+  .warn { background: #fdecea; border-left: 1.2mm solid #d64545; padding: 2mm 3mm; margin: 2mm 0; font-size: 10.5pt; break-inside: avoid; }
+  .fig { text-align: center; margin: 3mm 0; break-inside: avoid; }
+  .fig img { max-width: 100%; max-height: 225mm; border: 0.3mm solid #d3e1e5; }
+  .cap { font-size: 10pt; color: #587480; margin-top: 1mm; }
+  .page { break-before: page; }
+  ol, ul { margin: 1mm 0 2mm; padding-left: 6mm; }
+  li { margin: 0.6mm 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; break-inside: avoid; }
+  .tag { display: inline-block; padding: 0 2mm; border-radius: 1.5mm; background: #e3f1f3; color: #0b5f6a; font-size: 9.5pt; }
+</style>
+</head>
+<body>
+
+<h1>รายการอุปกรณ์และการต่อสาย</h1>
+<div class="sub">โครงงานระบบตรวจน้ำอัจฉริยะ (Smart Water System) · เครื่องวัด pH, TDS และอุณหภูมิ ด้วย ESP32</div>
+
+<h2>1. รายการอุปกรณ์</h2>
+<h3>1.1 อุปกรณ์หลัก</h3>
+<table>
+  <tr><th class="c">#</th><th>อุปกรณ์</th><th>รุ่น / คุณสมบัติ</th><th class="c">จำนวน</th><th>หน้าที่</th></tr>
+  <tr><td class="c">1</td><td>บอร์ด ESP32</td><td>DOIT ESP32 DEVKIT V1 (30 ขา)</td><td class="c">1</td><td>ประมวลผล อ่านค่าเซนเซอร์ และปล่อย WiFi ให้มือถือเชื่อมต่อ</td></tr>
+  <tr><td class="c">2</td><td>บอร์ดขยาย ESP32</td><td>ESP32 30P Expansion Board (ช่อง S / V / G)</td><td class="c">1</td><td>เสียบสายเข้าขา ESP32 ได้สะดวก</td></tr>
+  <tr><td class="c">3</td><td>จอ LCD</td><td>20×4 ตัวอักษร พร้อมโมดูล I2C (PCF8574)</td><td class="c">1</td><td>แสดงค่า pH, TDS, อุณหภูมิ และสถานะ</td></tr>
+  <tr><td class="c">4</td><td>ปุ่มกดสีเขียว</td><td>ปุ่มกด ใช้ขั้ว NO 2 ขั้ว</td><td class="c">1</td><td>กด = เริ่มวัด แล้วส่งผลไปหน้าเว็บ</td></tr>
+  <tr><td class="c">5</td><td>เซนเซอร์ TDS</td><td>บอร์ด TDS Meter V1.0 + หัววัด 2 ขั้ว</td><td class="c">1</td><td>วัดปริมาณสารที่ละลายในน้ำ (ppm)</td></tr>
+  <tr><td class="c">6</td><td>เซนเซอร์ pH</td><td>โมดูล pH (PH-4502C) + หัววัดแก้วขั้วต่อ BNC</td><td class="c">1</td><td>วัดความเป็นกรด-ด่าง (0–14)</td></tr>
+  <tr><td class="c">7</td><td>หัววัดอุณหภูมิ</td><td>เทอร์มิสเตอร์ NTC 10 kΩ (B3950) หุ้มสแตนเลส 2 สาย</td><td class="c">1</td><td>วัดอุณหภูมิน้ำ ใช้ชดเชยค่า TDS และ pH</td></tr>
+  <tr><td class="c">8</td><td>เบรดบอร์ด</td><td>30 แถว คอลัมน์ a–j มีรางไฟ 2 ข้าง</td><td class="c">1</td><td>ต่อตัวต้านทานและตัวเก็บประจุ</td></tr>
+  <tr><td class="c">9</td><td>สายจัมเปอร์</td><td>ผู้-ผู้ และ ผู้-เมีย</td><td class="c">1 ชุด</td><td>ต่อสายระหว่างอุปกรณ์</td></tr>
+  <tr><td class="c">10</td><td>สาย USB</td><td>Micro-USB / USB-C ตามบอร์ด</td><td class="c">1</td><td>จ่ายไฟ 5V และอัปโหลดโปรแกรม</td></tr>
+</table>
+
+<h3>1.2 ชิ้นส่วนประกอบวงจร</h3>
+<table>
+  <tr><th class="c">#</th><th>ชิ้นส่วน</th><th>ค่า / ลักษณะ</th><th class="c">จำนวน</th><th>ใช้ที่</th></tr>
+  <tr><td class="c">11</td><td>ตัวต้านทาน</td><td>4.7 kΩ ¼ W (เหลือง-ม่วง-แดง-ทอง)</td><td class="c">4</td><td>TDS 1 ตัว (กรองสัญญาณ) · pH 2 ตัว (แบ่งแรงดัน) · NTC 1 ตัว</td></tr>
+  <tr><td class="c">12</td><td>ตัวเก็บประจุอิเล็กโทรไลต์</td><td>10 µF 16 V (มีขั้ว ขายาว = +)</td><td class="c">3</td><td>กรองสัญญาณ TDS, pH, อุณหภูมิ</td></tr>
+  <tr><td class="c">13</td><td>ตัวเก็บประจุเซรามิก</td><td>104 (0.1 µF) ไม่มีขั้ว</td><td class="c">3</td><td>กรองสัญญาณรบกวนความถี่สูง (TDS, pH, อุณหภูมิ)</td></tr>
+  <tr><td class="c">14</td><td>ตัวเก็บประจุอิเล็กโทรไลต์</td><td>100 µF 16 V (มีขั้ว)</td><td class="c">2</td><td>คร่อมรางไฟ 3V3 และ 5V ให้ไฟเลี้ยงนิ่ง</td></tr>
+</table>
+
+<h3>1.3 อุปกรณ์ปรับเทียบ (คาลิเบรต)</h3>
+<table>
+  <tr><th class="c">#</th><th>อุปกรณ์</th><th>ใช้ทำอะไร</th></tr>
+  <tr><td class="c">15</td><td>ผงบัฟเฟอร์ pH 6.86 และ pH 4.00</td><td>ปรับเทียบหัววัด pH 2 จุด</td></tr>
+  <tr><td class="c">16</td><td>น้ำกลั่น</td><td>ล้างหัววัดก่อน-หลังวัด และผสมน้ำยามาตรฐาน</td></tr>
+  <tr><td class="c">17</td><td>เกลือแกง</td><td>ทำน้ำมาตรฐาน TDS ประมาณ 500 ppm (เกลือ 0.5 กรัม ต่อน้ำกลั่น 1 ลิตร)</td></tr>
+</table>
+
+<h2>2. ช่องที่ใช้บน ESP32</h2>
+<p>เสียบสายสัญญาณที่ช่อง <b>S</b> ของบอร์ดขยายเท่านั้น ห้ามใช้แถว V · ไฟใช้ขา <b>3V3</b> / <b>VIN</b> · กราวด์ใช้ขา <b>G</b> ช่องไหนก็ได้</p>
+<table>
+  <tr><th>ช่อง ESP32</th><th>ต่อกับ</th><th>หมายเหตุ</th></tr>
+  <tr><td>D21 / D22</td><td>จอ LCD (SDA / SCL)</td><td>สื่อสารแบบ I2C</td></tr>
+  <tr><td>D15</td><td>ปุ่มเขียว</td><td>ใช้ตัวต้านทานดึงขึ้นภายใน ESP32</td></tr>
+  <tr><td>D34</td><td>TDS (ขา A ผ่าน 4.7 kΩ + ตัวกรอง)</td><td rowspan="3">ขาอนาล็อกกลุ่ม ADC1 อ่านค่าได้แม้เปิด WiFi</td></tr>
+  <tr><td>D35</td><td>pH (ขา Po ผ่านตัวแบ่งแรงดัน + ตัวกรอง)</td></tr>
+  <tr><td>D32</td><td>หัววัดอุณหภูมิ NTC</td></tr>
+  <tr><td>3V3</td><td>ราง + ซ้ายของเบรดบอร์ด</td><td>เลี้ยงตัวต้านทานของ NTC</td></tr>
+  <tr><td>VIN (5V)</td><td>ราง + ขวาของเบรดบอร์ด · จอ LCD</td><td>เลี้ยงบอร์ด TDS, โมดูล pH, จอ</td></tr>
+  <tr><td>G</td><td>ราง − ทั้งสองข้าง · ปุ่ม · จอ</td><td>กราวด์ร่วมกันทั้งหมด</td></tr>
+</table>
+
+<h2 class="page">3. การต่อสายทีละส่วน (ตามภาพเบรดบอร์ด)</h2>
+<div class="note">หลักของเบรดบอร์ด: รูในแถวเดียวกัน <b>a–e ต่อถึงกัน</b> และ <b>f–j ต่อถึงกัน</b> · <b>ร่องกลางไม่ต่อ</b> · รางไฟ (+ / −) ต่อตลอดแนว · เสียบรูอื่นแทนได้ ขอแค่อยู่แถวเดียวกันและฝั่งเดียวกันของร่องกลาง</div>
+
+<h3>3.1 รางไฟบนเบรดบอร์ด</h3>
+<table>
+  <tr><th>ราง</th><th>ใช้เป็น</th><th>ต่อจาก</th></tr>
+  <tr><td>+ ซ้าย</td><td>3V3</td><td>ขา 3V3 ของ ESP32 → ราง + ซ้าย แถว 1</td></tr>
+  <tr><td>− ซ้าย</td><td>GND</td><td>ขา G ของ ESP32 → ราง − ซ้าย แถว 2</td></tr>
+  <tr><td>+ ขวา</td><td>5V</td><td>ขา VIN ของ ESP32 → ราง + ขวา แถว 1</td></tr>
+  <tr><td>− ขวา</td><td>GND</td><td>สายจัมเปอร์ ราง − ซ้าย แถว 30 → ราง − ขวา แถว 30</td></tr>
+  <tr><td colspan="3">ตัวเก็บประจุ 100 µF: ตัวที่ 1 คร่อมราง + / − ซ้าย แถว 3 · ตัวที่ 2 คร่อมราง + / − ขวา แถว 3 (ขายาวเข้าราง +)</td></tr>
+</table>
+
+<div class="grid2">
+<div>
+<h3>3.2 TDS · แถว 6</h3>
+<table>
+  <tr><th>ชิ้นส่วน</th><th>เสียบที่</th></tr>
+  <tr><td>บอร์ด TDS ขา A</td><td>j6</td></tr>
+  <tr><td>ตัวต้านทาน 4.7 kΩ</td><td>e6 ↔ f6 (คร่อมร่องกลาง)</td></tr>
+  <tr><td>104</td><td>a6 ↔ ราง − ซ้าย</td></tr>
+  <tr><td>10 µF</td><td>ขา + b6, ขา − ราง − ซ้าย</td></tr>
+  <tr><td>สายไป ESP32</td><td>c6 → S ของ D34</td></tr>
+  <tr><td>บอร์ด TDS + / −</td><td>ราง + ขวา (5V) / ราง − ขวา</td></tr>
+  <tr><td>หัววัด TDS</td><td>เสียบช่องขาว 2 ขาบนบอร์ด</td></tr>
+</table>
+</div>
+<div>
+<h3>3.3 pH · แถว 13</h3>
+<table>
+  <tr><th>ชิ้นส่วน</th><th>เสียบที่</th></tr>
+  <tr><td>โมดูล pH ขา Po</td><td>j13</td></tr>
+  <tr><td>4.7 kΩ ตัวที่ 1</td><td>e13 ↔ f13 (คร่อมร่องกลาง)</td></tr>
+  <tr><td>4.7 kΩ ตัวที่ 2</td><td>a13 ↔ ราง − ซ้าย</td></tr>
+  <tr><td>104</td><td>b13 ↔ ราง − ซ้าย</td></tr>
+  <tr><td>10 µF</td><td>ขา + c13, ขา − ราง − ซ้าย</td></tr>
+  <tr><td>สายไป ESP32</td><td>d13 → S ของ D35</td></tr>
+  <tr><td>โมดูล pH V+ / G</td><td>ราง + ขวา (5V) / ราง − ขวา</td></tr>
+  <tr><td>ขา To, Do</td><td>ไม่ต่อ</td></tr>
+</table>
+</div>
+</div>
+
+<div class="grid2">
+<div>
+<h3>3.4 อุณหภูมิ (NTC) · แถว 21</h3>
+<table>
+  <tr><th>ชิ้นส่วน</th><th>เสียบที่</th></tr>
+  <tr><td>ตัวต้านทาน 4.7 kΩ</td><td>ราง + ซ้าย (3V3) ↔ a21</td></tr>
+  <tr><td>104</td><td>b21 ↔ ราง − ซ้าย</td></tr>
+  <tr><td>10 µF</td><td>ขา + c21, ขา − ราง − ซ้าย</td></tr>
+  <tr><td>สายไป ESP32</td><td>d21 → S ของ D32</td></tr>
+  <tr><td>NTC สาย 1</td><td>e21</td></tr>
+  <tr><td>NTC สาย 2</td><td>ราง − ขวา (GND) · สลับสายได้</td></tr>
+</table>
+</div>
+<div>
+<h3>3.5 จอ LCD และปุ่มเขียว (ต่อตรงที่บอร์ดขยาย)</h3>
+<table>
+  <tr><th>ขา</th><th>ไปที่</th></tr>
+  <tr><td>LCD SDA</td><td>S ของ D21</td></tr>
+  <tr><td>LCD SCL</td><td>S ของ D22</td></tr>
+  <tr><td>LCD VCC</td><td>VIN (5V)</td></tr>
+  <tr><td>LCD GND</td><td>G</td></tr>
+  <tr><td>ปุ่มเขียว ขั้ว NO ที่ 1</td><td>S ของ D15</td></tr>
+  <tr><td>ปุ่มเขียว ขั้ว NO ที่ 2</td><td>G</td></tr>
+</table>
+</div>
+</div>
+
+<div class="warn"><b>ข้อควรระวัง</b>
+<ul>
+  <li>ตัวต้านทานของ NTC ต้องเสียบราง + <b>ซ้าย (3V3)</b> ห้ามใช้ราง + ขวา (5V)</li>
+  <li>pH ต้องมีตัวต้านทาน 2 ตัวแบ่งแรงดันเสมอ (ขา Po ออกได้เกือบ 5 V แต่ ESP32 รับได้ไม่เกิน 3.3 V)</li>
+  <li>ตัวเก็บประจุ 10 µF และ 100 µF มีขั้ว: ขายาว (+) ไปฝั่งสัญญาณหรือฝั่งไฟ ขาข้างแถบสีไปราง −</li>
+  <li>อย่าจุ่มหัววัด pH กับ TDS ในน้ำแก้วเดียวกันพร้อมกัน สัญญาณจะรบกวนกัน</li>
+</ul></div>
+
+<div class="note"><b>ตรวจก่อนเสียบไฟ (ใช้มัลติมิเตอร์โหมดเสียงปี๊บ)</b>
+<ol>
+  <li>ราง + กับราง − ฝั่งเดียวกัน ต้อง <b>ไม่มีเสียง</b> (ถ้ามีเสียง = ช็อต)</li>
+  <li>ราง − แถว 1 กับแถว 30 ต้องมีเสียง (บางบอร์ดรางขาดกลาง ถ้าขาดให้เชื่อมแถว 15–16)</li>
+  <li>ตั้งศูนย์โมดูล pH: ถอดหัววัด ช็อตรูกลางของ BNC กับขอบนอก แล้วหมุนปุ่มปรับที่อยู่ใกล้ BNC จนขา Po ได้ประมาณ 2.50 V</li>
+</ol></div>
+
+<h2 class="page">4. ภาพการต่อบนเบรดบอร์ด</h2>
+<div class="fig"><img src="../docs/wiring-breadboard.png" alt="ภาพการต่อบนเบรดบอร์ด"><div class="cap">ภาพที่ 1 การต่อชิ้นส่วนบนเบรดบอร์ดแล้วต่อเข้า ESP32 (ป้ายบอกค่าตัวเก็บประจุและตัวต้านทาน)</div></div>
+
+<h2 class="page">5. แผนผังวงจรทั้งเครื่อง</h2>
+<div class="fig"><img src="../docs/wiring.png" alt="แผนผังวงจร"><div class="cap">ภาพที่ 2 แผนผังวงจร (บอร์ด TDS ใช้ไฟ 3V3 หรือ 5V ก็ได้ ขา A ออกไม่เกินประมาณ 2.3 V)</div></div>
+
+<h3>โปรแกรมที่ใช้</h3>
+<table>
+  <tr><th>ไฟล์</th><th>ใช้ทำอะไร</th></tr>
+  <tr><td>firmware/water_quality_meter</td><td>โปรแกรมหลัก: วัดค่า แสดงบนจอ ส่งผลไปหน้าเว็บ (WiFi “WaterMeter” · เปิด 192.168.4.1)</td></tr>
+  <tr><td>firmware/test_all</td><td>ทดสอบทีละอย่าง: จอ+ปุ่ม → อุณหภูมิ → pH → TDS</td></tr>
+  <tr><td>firmware/tds_fine_ppm</td><td>ทดสอบ TDS แบบละเอียด แสดงเป็น ppm</td></tr>
+  <tr><td>firmware/lcd_test</td><td>ทดสอบจอ LCD</td></tr>
+</table>
+<p class="sub">เปิดไฟล์ด้วย Arduino IDE (File → Open) จากโฟลเดอร์โปรเจกต์ ห้ามก๊อปโค้ดไปวางในสเก็ตช์ใหม่ · ไลบรารีที่ต้องติดตั้ง: LiquidCrystal I2C (by Frank de Brabander)</p>
+
+</body>
+</html>
