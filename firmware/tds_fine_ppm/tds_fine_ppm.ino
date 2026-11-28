@@ -1,30 +1,44 @@
 /*
- * วัด TDS (ppm) แบบละเอียดและนิ่ง — บอร์ด TDS Meter V1.0 ต่อ ESP32
+ * วัด TDS (ppm) แบบละเอียด นิ่ง และคาลิเบรตได้ — บอร์ด TDS Meter V1.0 ต่อ ESP32
  *
- * สิ่งที่ทำให้ค่าละเอียดและนิ่ง
- *  1. เลือกช่วงวัดของ ADC ให้เอง 4 ช่วง (0 / 2.5 / 6 / 11 dB) ใช้ช่วงที่ละเอียดที่สุดที่ค่ายังไม่เกิน
- *     วัดได้ตั้งแต่ประมาณ 35 ppm ถึงประมาณ 1100 ppm (ขีดจำกัดของบอร์ด TDS เอง)
- *  2. อ่าน 256 ครั้ง กระจายตลอด 100 มิลลิวินาที (= ไฟบ้าน 50 Hz ครบ 5 รอบ สัญญาณรบกวนหักล้างกันเอง)
- *     แล้วตัดค่าต่ำสุด 25% และสูงสุด 25% ทิ้ง เฉลี่ยเฉพาะตรงกลาง (ค่าที่กระโดดผิดปกติไม่มีผล)
- *  3. กรองซ้ำ: ค่ากลางของ 5 รอบล่าสุด แล้วเฉลี่ยแบบค่อยๆ ตาม ถ้าน้ำเปลี่ยนจริงจะกระโดดตามทันที
- *  4. ตัวเลขบนจอเปลี่ยนเมื่อค่าเปลี่ยนจริงเท่านั้น (ไม่กะพริบหลักสุดท้าย)
- *  5. ชดเชยอุณหภูมิเป็นค่าที่ 25 °C (อุณหภูมิกรองให้นิ่งด้วย)
- *  6. บอก "Stable" เมื่อค่า 3 วินาทีล่าสุดต่างกันไม่เกิน 2% (หรือ 2 ppm)
- *  7. กดปุ่มเขียว = วัด 1 ครั้ง: รอจนค่านิ่งเอง แล้วค้างผลไว้แถวล่าง (เกิน 30 วินาที = ใช้ค่าล่าสุด มี * ต่อท้าย)
- *  8. ตั้งช่วงวัดให้ถูกทั้ง ESP32 core 2.x และ 3.x (core 3.x ต้องตั้งแบบรวม ไม่งั้นแปลง mV ผิด)
+ * ===== วิธีใช้ปุ่มเขียว =====
+ *   กด 1 ครั้ง          = วัด (รอค่านิ่งเอง แล้วค้างผลไว้แถวล่าง)
+ *   กดค้างจนจอเปลี่ยน   = เปิดเมนู (ประมาณ 1.5 วินาที)
+ *   ในเมนู: กด 1 ครั้ง = เลื่อนลูกศร > , กดค้าง = เลือก
+ *     Calibrate     = คาลิเบรตกับน้ำยามาตรฐาน (ทำครั้งเดียว เครื่องจำค่าไว้แม้ปิดไฟ)
+ *     Check         = ตรวจความแม่นกับน้ำยามาตรฐาน บอกค่าผิดพลาด % (PASS ไม่เกิน 5%)
+ *     Reset to raw  = ลบค่าคาลิเบรต กลับเป็นค่าดิบ
+ *     Exit          = ออก
+ *
+ * ===== คาลิเบรต =====
+ *   1. ล้างหัววัดด้วยน้ำกลั่น แล้วจุ่มน้ำยามาตรฐานเล็กน้อยเพื่อล้างอีกรอบ
+ *   2. กดค้าง -> Calibrate -> เลือกน้ำยา:
+ *        707 KCl 1413uS   = น้ำยา 1413 µS/cm (หรือ KCl 0.7456 g ในน้ำกลั่น 1 ลิตร)
+ *        500 NaCl 0.5g/L  = เกลือแกง 0.50 g ในน้ำกลั่น 1 ลิตร (แม่นประมาณ ±5%)
+ *        359 KCl 1413 x1/2 = น้ำยา 1413 ผสมน้ำกลั่น 1:1
+ *   3. จุ่มหัววัดกลางแก้ว ไม่ให้ชนก้นหรือข้างแก้ว แล้ววางนิ่งๆ
+ *      เครื่องรอจนค่านิ่ง แล้วเฉลี่ยอีก 5 วินาที
+ *   4. จอโชว์ค่า K ใหม่ -> กด 1 ครั้ง = บันทึก, กดค้าง = ยกเลิก
+ *   5. ตรวจด้วย Check กับน้ำยาอีกค่าหนึ่ง (เช่น 359) ควรได้ PASS
+ *
+ * ===== สิ่งที่ทำให้ค่าละเอียดและนิ่ง =====
+ *  - เลือกช่วงวัดของ ADC ให้เอง 4 ช่วง (0 / 2.5 / 6 / 11 dB) ใช้ช่วงที่ละเอียดที่สุดที่ค่ายังไม่เกิน
+ *    วัดได้ประมาณ 35 ถึง 1100 ppm (ขีดจำกัดของบอร์ด TDS เอง)
+ *  - อ่าน 256 ครั้ง กระจายตลอด 100 ms (ไฟบ้าน 50 Hz ครบ 5 รอบ) ตัดค่าสูงสุด/ต่ำสุดด้านละ 25% ทิ้ง
+ *  - ค่ากลางของ 5 รอบล่าสุด + เฉลี่ยแบบค่อยๆ ตาม ถ้าน้ำเปลี่ยนจริงกระโดดตามทันที
+ *  - ชดเชยอุณหภูมิเป็นค่าที่ 25 °C (2% ต่อ °C)
+ *  - ตั้งช่วงวัดให้ถูกทั้ง ESP32 core 2.x และ 3.x
  *
  * สูตร (DFRobot ผู้ผลิตบอร์ด TDS)
  *   V25 = V / (1 + 0.02 x (อุณหภูมิ - 25))
  *   TDS = (133.42 x V25^3 - 255.86 x V25^2 + 857.39 x V25) x 0.5 x K
- *   K = 1 คือค่าดิบ ยังไม่คาลิเบรต
+ *   K = 1 คือค่าดิบ, คาลิเบรตแล้ว K = ค่าน้ำยา / ค่าที่วัดได้
  *
- * คาลิเบรต (ไม่บังคับ) ผ่าน Serial Monitor 115200 ตั้งส่งท้ายบรรทัดเป็น "New Line"
- *   จุ่มน้ำที่รู้ค่า รอจนจอขึ้น Stable แล้วพิมพ์  cal 500   (500 = ค่าจริงของน้ำนั้น ppm)
- *   พิมพ์  reset  = กลับเป็นค่าดิบ (K = 1)
+ * Serial Monitor 115200 (ไม่จำเป็นต้องใช้):  cal 707 / check 359 / reset / show
  *
  * ต่อสาย
  *   บอร์ด TDS  + -> 5V (หรือ 3V3)   - -> G   A -> S ของ D34
- *   หัววัดอุณหภูมิ NTC (ถ้ามี): 3V3 -> 4.7k -> D32, NTC ระหว่าง D32 กับ G (ไม่ได้ต่อ = ใช้ 25 °C)
+ *   หัววัดอุณหภูมิ NTC: 3V3 -> 4.7k -> D32, NTC ระหว่าง D32 กับ G (ไม่ได้ต่อ = ใช้ 25 °C)
  *   ปุ่มเขียว: ขั้วหนึ่ง -> S ของ D15, อีกขั้ว -> G
  *   LCD: SDA -> D21, SCL -> D22, VCC -> VIN, GND -> G
  * ไลบรารี: "LiquidCrystal I2C" (by Frank de Brabander)
@@ -54,6 +68,11 @@ const float SMOOTH      = 0.15;       // ความเร็วที่ค่
 const float JUMP_PCT    = 0.05;       // ต่างเกิน 5% ติดกัน 3 รอบ = น้ำเปลี่ยนจริง กระโดดตามทันที
 const long  MEASURE_MAX = 30000;      // กดวัดแล้วรอค่านิ่งได้นานสุด 30 วินาที
 const float OVER_MV     = 2300;       // บอร์ด TDS ออกแรงดันได้สูงสุดประมาณ 2.3 V
+const int   STD_N       = 25;         // คาลิเบรต/ตรวจ: เฉลี่ยตอนนิ่งอีก 25 รอบ = 5 วินาที
+const float K_MIN = 0.4, K_MAX = 2.5; // ค่า K ที่ยอมรับได้ (เกินนี้ = น้ำยาหรือสายผิด)
+const float PASS_PCT    = 5.0;        // Check: ผิดไม่เกิน 5% = PASS
+const float FAIR_PCT    = 10.0;       // ไม่เกิน 10% = FAIR (ตามสเปกบอร์ด ±10%)
+const unsigned long LONG_MS = 1500;   // กดค้างนานเท่านี้ = เปิดเมนู / เลือก
 
 // ช่วงวัดของ ADC: ใช้ช่วงแรกที่ค่ายังไม่เกิน maxMv
 struct AdcRange { adc_attenuation_t att; float maxMv; const char *name; };
@@ -65,27 +84,46 @@ const AdcRange RANGES[] = {
 };
 const int RANGE_COUNT = 4;
 
+// น้ำยามาตรฐาน (ppm แบบตัวคูณ 0.5)
+struct StdSol { float ppm; const char *label; };
+const StdSol SOLS[] = {
+  {707, "707 KCl 1413uS"},     // 1413 µS/cm x 0.5
+  {500, "500 NaCl 0.5g/L"},    // เกลือแกง 0.50 g / น้ำกลั่น 1 L
+  {359, "359 KCl 1413 x1/2"},  // 1413 ผสมน้ำกลั่น 1:1 (ประมาณ 718 µS/cm)
+};
+const int SOL_COUNT = 3;
+const char *MENU_ITEMS[] = {"Calibrate", "Check (verify)", "Reset to raw", "Exit"};
+
 // ---------- ตัวแปร ----------
 Preferences prefs;
-float tdsK = 1.0;
+float tdsK = 1.0, calRef = 0, calTemp = 25;   // calRef = 0 คือยังไม่คาลิเบรต
 int   rangeIdx = 0;
 bool  lowState = false, overState = false;
-float lastMv = 0;
+float lastMv = 0, lastMed = 0;
 float tempF = NAN;                    // อุณหภูมิที่กรองแล้ว
+bool  lastStable = false;
 
 float recent[MED_N];   int recentCount = 0;
 float medHist[STAB_N]; int medCount = 0;
 float filt = NAN, shown = NAN;
 int   jumpCount = 0;
 
-volatile bool buttonFlag = false;
-unsigned long lastPressMs = 0;
+enum Mode { M_LIVE, M_MENU, M_PICK, M_STD, M_CAL_DONE, M_CHECK_DONE, M_MESSAGE };
+Mode  mode = M_LIVE;
+int   menuPos = 0;
+bool  stdIsCal = true;                // true = คาลิเบรต, false = ตรวจ
+float stdRef = 0, stdSum = 0, stdMean = 0, pendingK = 1;
+int   stdN = 0;
+String msg[4];
+unsigned long msgUntil = 0;
+
 bool  measuring = false;
 unsigned long measureStart = 0;
 String resultText = "GREEN = measure";
 String lcdCache[4];
 
-void IRAM_ATTR onButton() { buttonFlag = true; }
+volatile bool edgeFlag = false;
+void IRAM_ATTR onButton() { edgeFlag = true; }
 
 void lcdLine(int row, String s) {
   while (s.length() < 20) s += ' ';
@@ -96,6 +134,7 @@ void lcdLine(int row, String s) {
   lcd.print(s);
 }
 
+// ---------- อ่านเซนเซอร์ ----------
 // ตั้งช่วงวัดของขา ให้ถูกทั้ง core 2.x และ 3.x
 void useAtten(int pin, adc_attenuation_t att) {
   analogSetAttenuation(att);          // core 3.x: ตั้งการแปลงเป็น mV ให้ตรงช่วงวัด
@@ -114,7 +153,7 @@ float sampleTds(float &zeroFrac, float &satFrac) {
     int raw = analogRead(PIN_TDS);
     if (raw <= 0) zeros++;
     if (raw >= 4090) sats++;
-    buf[i] = analogReadMilliVolts(PIN_TDS);
+    buf[i] = (int16_t)analogReadMilliVolts(PIN_TDS);
   }
   std::sort(buf, buf + SAMPLES);
   long sum = 0;
@@ -183,6 +222,7 @@ void addReading(float ppm) {
   recent[recentCount % MED_N] = ppm;
   recentCount++;
   float m = medianRecent();
+  lastMed = m;
   medHist[medCount % STAB_N] = m;
   medCount++;
 
@@ -219,35 +259,257 @@ String ppmText()  {
   if (isnan(shown)) return "---";
   return String(shown, 0) + " ppm";
 }
+String tempText() { return isnan(tempF) ? String("25 set") : String(tempF, 1) + "C"; }
 
-// ---------- คาลิเบรตผ่าน Serial ----------
+// ---------- คาลิเบรต / ตรวจ ----------
+void showMessage(String a, String b, String c, String d, unsigned long ms) {
+  msg[0] = a; msg[1] = b; msg[2] = c; msg[3] = d;
+  msgUntil = millis() + ms;
+  mode = M_MESSAGE;
+}
+
+void printCalInfo() {
+  if (calRef > 0)
+    Serial.printf("คาลิเบรตแล้ว: K = %.4f (น้ำยา %.0f ppm ที่ %.1f C)\n", tdsK, calRef, calTemp);
+  else
+    Serial.println("ยังไม่คาลิเบรต (ค่าดิบ K = 1)");
+}
+
+void startStd(bool isCal, float ref) {
+  stdIsCal = isCal;
+  stdRef = ref;
+  stdSum = 0;
+  stdN = 0;
+  measuring = false;
+  resetFilter();
+  mode = M_STD;
+  Serial.printf("%s กับน้ำยา %.0f ppm: จุ่มหัววัด แล้ววางนิ่งๆ\n", isCal ? "คาลิเบรต" : "ตรวจ", ref);
+  if (isnan(tempF)) Serial.println("  ไม่พบหัววัดอุณหภูมิ: ใช้น้ำยาที่ประมาณ 25 C");
+}
+
+void finishStd() {
+  stdMean = stdSum / stdN;
+  if (stdIsCal) {
+    pendingK = tdsK * stdRef / stdMean;
+    Serial.printf("วัดได้ %.1f ppm, น้ำยา %.0f ppm, K ใหม่ = %.4f (เดิม %.4f)\n", stdMean, stdRef, pendingK, tdsK);
+    if (pendingK < K_MIN || pendingK > K_MAX) {
+      Serial.println("K ผิดปกติ ไม่บันทึก: ตรวจน้ำยา การต่อสาย และหัววัด แล้วลองใหม่");
+      showMessage("K out of range!", "K = " + String(pendingK, 3), "Check solution", "and wiring", 5000);
+      return;
+    }
+    Serial.println("กดปุ่มเขียว 1 ครั้ง (หรือพิมพ์ y) = บันทึก   |   กดค้าง (หรือพิมพ์ n) = ยกเลิก");
+    mode = M_CAL_DONE;
+  } else {
+    float err = (stdMean - stdRef) / stdRef * 100.0;
+    const char *grade = fabs(err) <= PASS_PCT ? "PASS" : (fabs(err) <= FAIR_PCT ? "FAIR" : "FAIL");
+    Serial.printf("ตรวจ: วัดได้ %.1f ppm, น้ำยา %.0f ppm, ผิด %+.1f%% -> %s (%.1f C)\n",
+                  stdMean, stdRef, err, grade, tempUse());
+    mode = M_CHECK_DONE;
+  }
+}
+
+void saveCal() {
+  tdsK = pendingK;
+  calRef = stdRef;
+  calTemp = tempUse();
+  prefs.putFloat("k", tdsK);
+  prefs.putFloat("kref", calRef);
+  prefs.putFloat("ktemp", calTemp);
+  resetFilter();
+  printCalInfo();
+  Serial.println("ต่อไป: ตรวจด้วยน้ำยาอีกค่า (เมนู Check)");
+  showMessage("Calibrated! Saved", "K = " + String(tdsK, 4), "Next: menu > Check", "with other solution", 4000);
+}
+
+void resetCal() {
+  tdsK = 1.0;
+  calRef = 0;
+  prefs.remove("k");
+  prefs.remove("kref");
+  prefs.remove("ktemp");
+  resetFilter();
+  Serial.println("ลบค่าคาลิเบรตแล้ว กลับเป็นค่าดิบ (K = 1)");
+  showMessage("Reset done", "Raw values (K = 1)", "", "", 2500);
+}
+
+// ---------- ปุ่ม: แยกกด 1 ครั้ง / กดค้าง ----------
+enum BtnEvent { BTN_NONE, BTN_SHORT, BTN_LONG };
+
+BtnEvent pollButton() {
+  static bool down = false, longSent = false;
+  static unsigned long downMs = 0, lastEventMs = 0;
+  bool isDown = digitalRead(PIN_BUTTON) == LOW;
+  unsigned long now = millis();
+  if (!down && (isDown || edgeFlag)) {
+    edgeFlag = false;
+    if (now - lastEventMs < 300) return BTN_NONE;     // กันปุ่มเด้ง
+    down = true;
+    longSent = false;
+    downMs = now;
+  }
+  if (!down) return BTN_NONE;
+  if (isDown) {
+    if (!longSent && now - downMs >= LONG_MS) {
+      longSent = true;
+      lastEventMs = now;
+      return BTN_LONG;
+    }
+    return BTN_NONE;
+  }
+  down = false;
+  lastEventMs = now;
+  return longSent ? BTN_NONE : BTN_SHORT;
+}
+
+void handleButton(BtnEvent ev) {
+  switch (mode) {
+    case M_LIVE:
+      if (ev == BTN_SHORT) {
+        measuring = true;
+        measureStart = millis();
+        medCount = 0;                 // นับความนิ่งใหม่ตั้งแต่ตอนกด
+        Serial.println("เริ่มวัด... รอค่านิ่ง");
+      } else {
+        measuring = false;
+        mode = M_MENU;
+        menuPos = 0;
+      }
+      break;
+    case M_MENU:
+      if (ev == BTN_SHORT) menuPos = (menuPos + 1) % 4;
+      else if (menuPos <= 1) { stdIsCal = (menuPos == 0); mode = M_PICK; menuPos = 0; }
+      else if (menuPos == 2) resetCal();
+      else mode = M_LIVE;
+      break;
+    case M_PICK:
+      if (ev == BTN_SHORT) menuPos = (menuPos + 1) % (SOL_COUNT + 1);
+      else if (menuPos < SOL_COUNT) startStd(stdIsCal, SOLS[menuPos].ppm);
+      else { mode = M_MENU; menuPos = stdIsCal ? 0 : 1; }
+      break;
+    case M_STD:
+      if (ev == BTN_LONG) { mode = M_LIVE; Serial.println("ยกเลิก"); }
+      break;
+    case M_CAL_DONE:
+      if (ev == BTN_SHORT) saveCal();
+      else { mode = M_LIVE; Serial.println("ยกเลิก ไม่บันทึก"); }
+      break;
+    case M_CHECK_DONE:
+    case M_MESSAGE:
+      mode = M_LIVE;
+      break;
+  }
+}
+
+// ---------- Serial (ไม่จำเป็นต้องใช้) ----------
 void handleSerial() {
   if (!Serial.available()) return;
   String s = Serial.readStringUntil('\n');
   s.trim();
   s.toLowerCase();
   if (s.length() == 0) return;
-  float mean;
-  if (s.startsWith("cal")) {
-    float ref = s.substring(3).toFloat();
-    if (ref <= 0) { Serial.println("พิมพ์ค่าจริงต่อท้าย เช่น  cal 500"); return; }
-    if (lowState || overState || !isStable(mean) || mean <= 0) {
-      Serial.println("ค่ายังไม่นิ่ง (หรืออยู่นอกช่วงวัด) รอจนจอขึ้น Stable แล้วพิมพ์ใหม่");
-      return;
-    }
-    tdsK *= ref / mean;
-    prefs.putFloat("k", tdsK);
-    resetFilter();
-    Serial.printf("คาลิเบรตแล้ว: วัดได้ %.1f ppm -> ค่าจริง %.1f ppm  K = %.4f\n", mean, ref, tdsK);
+  if (mode == M_CAL_DONE && (s == "y" || s == "save")) { saveCal(); return; }
+  if (mode == M_CAL_DONE && s == "n") { mode = M_LIVE; Serial.println("ยกเลิก ไม่บันทึก"); return; }
+  if (s.startsWith("cal") || s.startsWith("check")) {
+    bool isCal = s.startsWith("cal");
+    float ref = s.substring(isCal ? 3 : 5).toFloat();
+    if (ref < 40 || ref > 1000) { Serial.println("ใส่ค่าน้ำยา 40-1000 ppm เช่น  cal 707  หรือ  check 359"); return; }
+    startStd(isCal, ref);
   } else if (s == "reset") {
-    tdsK = 1.0;
-    prefs.remove("k");
-    resetFilter();
-    Serial.println("กลับเป็นค่าดิบ (K = 1)");
+    resetCal();
   } else {
-    Serial.printf("K = %.4f %s\n", tdsK, tdsK == 1.0 ? "(ค่าดิบ ยังไม่คาลิเบรต)" : "(คาลิเบรตแล้ว)");
-    Serial.println("คำสั่ง:  cal <ค่าจริง ppm>  = คาลิเบรต   |   reset = กลับเป็นค่าดิบ");
+    printCalInfo();
+    Serial.println("คำสั่ง: cal <ppm> = คาลิเบรต | check <ppm> = ตรวจ | reset = กลับค่าดิบ | show");
   }
+}
+
+// ---------- จอ ----------
+void drawLcd() {
+  switch (mode) {
+    case M_LIVE:
+      lcdLine(0, String(calRef > 0 ? "TDS(cal)" : "TDS(raw)") + "  T:" + tempText());
+      lcdLine(1, "TDS : " + ppmText());
+      if (measuring)       lcdLine(2, "Measuring... " + String((millis() - measureStart) / 1000) + "s");
+      else if (lowState)   lcdLine(2, "Too low / in air");
+      else if (overState)  lcdLine(2, "Over range");
+      else if (lastStable) lcdLine(2, "Stable");
+      else                 lcdLine(2, "Settling...");
+      lcdLine(3, resultText);
+      break;
+    case M_MENU:
+      for (int i = 0; i < 4; i++) lcdLine(i, String(i == menuPos ? "> " : "  ") + MENU_ITEMS[i]);
+      break;
+    case M_PICK:
+      for (int i = 0; i < 4; i++)
+        lcdLine(i, String(i == menuPos ? "> " : "  ") + (i < SOL_COUNT ? SOLS[i].label : "Back"));
+      break;
+    case M_STD:
+      lcdLine(0, String(stdIsCal ? "CAL " : "CHECK ") + String(stdRef, 0) + "  T:" + tempText());
+      lcdLine(1, "Now : " + ppmText());
+      if (lowState)        lcdLine(2, "Dip probe in std");
+      else if (overState)  lcdLine(2, "Over range");
+      else if (stdN > 0)   lcdLine(2, "Averaging " + String((stdN + 4) / 5) + "/5s");
+      else                 lcdLine(2, "Settling...");
+      lcdLine(3, "Hold GREEN = cancel");
+      break;
+    case M_CAL_DONE:
+      lcdLine(0, "Read : " + String(stdMean, 1) + " ppm");
+      lcdLine(1, "Std  : " + String(stdRef, 0) + " ppm");
+      lcdLine(2, "New K: " + String(pendingK, 4));
+      lcdLine(3, "GREEN=save hold=no");
+      break;
+    case M_CHECK_DONE: {
+      float err = (stdMean - stdRef) / stdRef * 100.0;
+      const char *grade = fabs(err) <= PASS_PCT ? "PASS" : (fabs(err) <= FAIR_PCT ? "FAIR" : "FAIL");
+      lcdLine(0, "Read : " + String(stdMean, 1) + " ppm");
+      lcdLine(1, "Std  : " + String(stdRef, 0) + " ppm");
+      lcdLine(2, "Error: " + String(err >= 0 ? "+" : "") + String(err, 1) + "% " + grade);
+      lcdLine(3, "GREEN = back");
+      break;
+    }
+    case M_MESSAGE:
+      for (int i = 0; i < 4; i++) lcdLine(i, msg[i]);
+      break;
+  }
+}
+
+// ---------- วัด 1 รอบ (ทุก 0.2 วินาที) ----------
+void measureCycle() {
+  // อุณหภูมิ (กรองให้นิ่ง)
+  float t = readTemp();
+  if (isnan(t)) tempF = NAN;
+  else tempF = isnan(tempF) ? t : tempF + 0.1 * (t - tempF);
+
+  // TDS
+  lastMv = readTdsMv();
+  if (lowState || overState) resetFilter();
+  else addReading(mvToPpm(lastMv, tempUse()));
+
+  float mean = 0;
+  lastStable = !lowState && !overState && isStable(mean);
+
+  // กดวัด 1 ครั้ง: รอจนนิ่ง แล้วค้างผล
+  if (mode == M_LIVE && measuring) {
+    unsigned long el = millis() - measureStart;
+    bool outOfRange = (lowState || overState) && el >= 3000;
+    if (lastStable || outOfRange || el >= (unsigned long)MEASURE_MAX) {
+      measuring = false;
+      if (lowState)        resultText = "Result: " + lowText();
+      else if (overState)  resultText = "Result: " + overText();
+      else if (lastStable) resultText = "Result: " + String(mean, 0) + " ppm";
+      else                 resultText = "Result: " + String(isnan(filt) ? 0 : filt, 0) + " ppm *";
+      Serial.printf("ผลวัด: %s  (%s, %.1f วินาที, %.1f C)\n", resultText.substring(8).c_str(),
+                    lastStable || outOfRange ? "นิ่ง" : "ไม่นิ่งภายใน 30 วินาที", el / 1000.0, tempUse());
+    }
+  }
+
+  // คาลิเบรต/ตรวจ: รอนิ่ง แล้วเฉลี่ยต่ออีก 5 วินาที (ถ้าไม่นิ่งระหว่างนั้น เริ่มนับใหม่)
+  if (mode == M_STD) {
+    if (!lastStable) { stdSum = 0; stdN = 0; }
+    else { stdSum += lastMed; stdN++; }
+    if (stdN >= STD_N) finishStd();
+  }
+
+  if (mode == M_MESSAGE && (long)(millis() - msgUntil) >= 0) mode = M_LIVE;
 }
 
 void setup() {
@@ -261,7 +523,10 @@ void setup() {
 
   prefs.begin("tdsppm", false);
   tdsK = prefs.getFloat("k", 1.0);
-  if (tdsK < 0.3 || tdsK > 3.0) tdsK = 1.0;
+  calRef = prefs.getFloat("kref", 0);
+  calTemp = prefs.getFloat("ktemp", 25);
+  if (tdsK < K_MIN || tdsK > K_MAX) { tdsK = 1.0; calRef = 0; }
+  if (calRef <= 0) tdsK = 1.0;
 
   Wire.begin(21, 22);
   lcd.init();
@@ -270,70 +535,35 @@ void setup() {
 #ifdef ESP_ARDUINO_VERSION_MAJOR
   Serial.printf("\nESP32 core %d.%d.%d\n", ESP_ARDUINO_VERSION_MAJOR, ESP_ARDUINO_VERSION_MINOR, ESP_ARDUINO_VERSION_PATCH);
 #endif
-  Serial.printf("TDS ppm  K = %.4f %s\n", tdsK, tdsK == 1.0 ? "(ค่าดิบ ยังไม่คาลิเบรต)" : "(คาลิเบรตแล้ว)");
-  Serial.println("กดปุ่มเขียว = วัด (รอค่านิ่งเอง)   |   Serial: cal <ppm> / reset");
+  printCalInfo();
+  Serial.println("ปุ่มเขียว: กด 1 ครั้ง = วัด | กดค้าง = เมนู (Calibrate / Check / Reset)");
+  if (calRef > 0) showMessage("TDS meter (ppm)", "Calibrated K=" + String(tdsK, 3),
+                              "Std " + String(calRef, 0) + " ppm", "Hold GREEN = menu", 3000);
+  else            showMessage("TDS meter (ppm)", "Not calibrated (raw)",
+                              "Hold GREEN = menu", "to calibrate", 3000);
+  drawLcd();
 }
 
 void loop() {
   static unsigned long nextCycle = 0, nextPrint = 0;
-  if ((long)(millis() - nextCycle) < 0) { handleSerial(); return; }
+
+  BtnEvent ev = pollButton();
+  if (ev != BTN_NONE) {
+    handleButton(ev);
+    drawLcd();                        // ตอบสนองปุ่มทันที
+  }
+  handleSerial();
+  if ((long)(millis() - nextCycle) < 0) return;
   nextCycle = millis() + CYCLE_MS;
 
-  // ปุ่มเขียว = เริ่มวัด (กันปุ่มเด้ง 0.5 วินาที)
-  if (buttonFlag) {
-    buttonFlag = false;
-    if (millis() - lastPressMs > 500) {
-      lastPressMs = millis();
-      measuring = true;
-      measureStart = millis();
-      medCount = 0;                   // นับความนิ่งใหม่ตั้งแต่ตอนกด
-      Serial.println("เริ่มวัด... รอค่านิ่ง");
-    }
-  }
-
-  // อุณหภูมิ (กรองให้นิ่ง)
-  float t = readTemp();
-  if (isnan(t)) tempF = NAN;
-  else tempF = isnan(tempF) ? t : tempF + 0.1 * (t - tempF);
-
-  // TDS
-  lastMv = readTdsMv();
-  if (lowState || overState) resetFilter();
-  else addReading(mvToPpm(lastMv, tempUse()));
-
-  float mean = 0;
-  bool stable = !lowState && !overState && isStable(mean);
-
-  // วัดด้วยปุ่ม: รอจนนิ่ง แล้วค้างผล
-  if (measuring) {
-    unsigned long el = millis() - measureStart;
-    bool outOfRange = (lowState || overState) && el >= 3000;
-    if (stable || outOfRange || el >= (unsigned long)MEASURE_MAX) {
-      measuring = false;
-      if (lowState)       resultText = "Result: " + lowText();
-      else if (overState) resultText = "Result: " + overText();
-      else if (stable)    resultText = "Result: " + String(mean, 0) + " ppm";
-      else                resultText = "Result: " + String(isnan(filt) ? 0 : filt, 0) + " ppm *";
-      Serial.printf("ผลวัด: %s  (%s, %.1f วินาที, %.1f C)\n", resultText.substring(8).c_str(),
-                    stable || outOfRange ? "นิ่ง" : "ไม่นิ่งภายใน 30 วินาที", el / 1000.0, tempUse());
-    }
-  }
-
-  // จอ
-  lcdLine(0, "TDS Meter  T:" + (isnan(tempF) ? String("25 set") : String(tempF, 1) + "C"));
-  lcdLine(1, "TDS : " + ppmText());
-  if (measuring)      lcdLine(2, "Measuring... " + String((millis() - measureStart) / 1000) + "s");
-  else if (lowState)  lcdLine(2, "Too low / in air");
-  else if (overState) lcdLine(2, "Over range");
-  else if (stable)    lcdLine(2, "Stable");
-  else                lcdLine(2, "Settling...");
-  lcdLine(3, resultText);
+  measureCycle();
+  drawLcd();
 
   // Serial ทุก 1 วินาที
-  if ((long)(millis() - nextPrint) >= 0) {
+  if ((mode == M_LIVE || mode == M_STD) && (long)(millis() - nextPrint) >= 0) {
     nextPrint = millis() + 1000;
-    Serial.printf("TDS: %-10s %-9s T: %s   (A: %.1f mV, %s)\n", ppmText().c_str(),
-                  stable ? "Stable" : "Settling", isnan(tempF) ? "25 set" : String(tempF, 1).c_str(),
-                  lastMv, RANGES[rangeIdx].name);
+    Serial.printf("TDS: %-10s %-9s T: %s   (A: %.1f mV, %s, K=%.4f)\n", ppmText().c_str(),
+                  lastStable ? "Stable" : "Settling", tempText().c_str(), lastMv,
+                  RANGES[rangeIdx].name, tdsK);
   }
 }
