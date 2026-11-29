@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1850" width="1000" height="1850" font-family="Tahoma, 'Noto Sans Thai', Loma, sans-serif"><defs><marker id="aT" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b7480"/></marker><marker id="aO" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e08a1e"/></marker><marker id="aG" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a8b92"/></marker><marker id="aI" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#102a32"/></marker></defs><rect width="1000" height="1850" fill="#ffffff"/><text x="500.0" y="46" font-size="28" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">การทำงานของเครื่องวัด TDS</text>
+<text x="500.0" y="76" font-size="15" fill="#587480" text-anchor="middle" xml:space="preserve">โปรแกรม tds_fine_ppm · ทำซ้ำทุก 0.2 วินาที (5 ครั้งต่อวินาที)</text>
+<text x="40" y="118" font-size="17" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold">ส่วนที่ 1 · ทางเดินของสัญญาณ (ฮาร์ดแวร์)</text>
+<rect x="40" y="134" width="200" height="100" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
+<text x="140" y="164" font-size="16" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">หัววัด TDS</text>
+<text x="140" y="192" font-size="14" fill="#587480" text-anchor="middle" xml:space="preserve">จุ่มในน้ำ</text>
+<text x="140" y="213" font-size="14" fill="#587480" text-anchor="middle" xml:space="preserve">ขั้วโลหะ 2 ขั้ว</text>
+<polyline points="244,184 276,184" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
+<rect x="280" y="134" width="200" height="100" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
+<text x="380" y="164" font-size="16" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">บอร์ด TDS V1.0</text>
+<text x="380" y="192" font-size="14" fill="#587480" text-anchor="middle" xml:space="preserve">ปล่อยไฟสลับผ่านน้ำ</text>
+<text x="380" y="213" font-size="14" fill="#587480" text-anchor="middle" xml:space="preserve">ออกเป็นแรงดัน 0–2.3 V</text>
+<polyline points="484,184 516,184" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
+<rect x="520" y="134" width="200" height="100" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
+<text x="620" y="164" font-size="16" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">ตัวกรองสัญญาณ</text>
+<text x="620" y="192" font-size="14" fill="#587480" text-anchor="middle" xml:space="preserve">4.7kΩ + 10µF + 104</text>
+<text x="620" y="213" font-size="14" fill="#587480" text-anchor="middle" xml:space="preserve">ตัดสัญญาณรบกวน</text>
+<polyline points="724,184 756,184" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
+<rect x="760" y="134" width="200" height="100" rx="10" fill="#e3f1f3" stroke="#0b7480" stroke-width="1.5"/>
+<text x="860" y="164" font-size="16" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">ESP32 ขา D34</text>
+<text x="860" y="192" font-size="14" fill="#587480" text-anchor="middle" xml:space="preserve">แปลงแรงดันเป็น</text>
+<text x="860" y="213" font-size="14" fill="#587480" text-anchor="middle" xml:space="preserve">ตัวเลข (ADC)</text>
+<rect x="40" y="254" width="200" height="60" rx="10" fill="#fff" stroke="#b9cdd3" stroke-width="1.5"/>
+<text x="140" y="282" font-size="16" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">หัววัดอุณหภูมิ NTC</text>
+<text x="140" y="302" font-size="12" fill="#587480" text-anchor="middle" xml:space="preserve">ความต้านทานเปลี่ยนตามอุณหภูมิ</text>
+<rect x="760" y="254" width="200" height="60" rx="10" fill="#e3f1f3" stroke="#0b7480" stroke-width="1.5"/>
+<text x="860" y="290" font-size="16" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">ESP32 ขา D32</text>
+<polyline points="244,284 756,284" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
+<text x="500" y="278" font-size="13" fill="#587480" text-anchor="middle" xml:space="preserve" font-weight="bold" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">แบ่งแรงดันกับตัวต้านทาน 4.7kΩ</text>
+<text x="500.0" y="346" font-size="15" fill="#102a32" text-anchor="middle" xml:space="preserve">น้ำมีเกลือแร่ละลายมาก → ไฟฟ้าไหลผ่านง่าย → แรงดันที่ขา A สูงขึ้น → ค่า TDS สูง</text>
+<text x="40" y="392" font-size="17" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold">ส่วนที่ 2 · โปรแกรมใน ESP32 (1 รอบ)</text>
+<rect x="95" y="408" width="865" height="112" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
+<circle cx="62" cy="434" r="17" fill="#0b7480"/>
+<text x="62" y="440" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">1</text>
+<text x="115" y="440" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">เลือกช่วงวัดของ ADC ให้เองอัตโนมัติ</text>
+<text x="115" y="466" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">ใช้ช่วงที่ละเอียดที่สุดที่ค่ายังไม่เกิน · เกินช่วง → ขยับขึ้น · ต่ำกว่า 85% ของช่วงล่าง → ขยับลง</text>
+<rect x="115" y="480" width="196" height="28" rx="14" fill="#e3f1f3" stroke="#e3f1f3" stroke-width="1.5"/>
+<text x="129" y="499" font-size="14" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold">0 dB</text>
+<text x="181" y="499" font-size="13" fill="#102a32" text-anchor="start" xml:space="preserve">ถึง 900 mV</text>
+<rect x="323" y="480" width="196" height="28" rx="14" fill="#e3f1f3" stroke="#e3f1f3" stroke-width="1.5"/>
+<text x="337" y="499" font-size="14" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold">2.5 dB</text>
+<text x="389" y="499" font-size="13" fill="#102a32" text-anchor="start" xml:space="preserve">ถึง 1200 mV</text>
+<rect x="531" y="480" width="196" height="28" rx="14" fill="#e3f1f3" stroke="#e3f1f3" stroke-width="1.5"/>
+<text x="545" y="499" font-size="14" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold">6 dB</text>
+<text x="597" y="499" font-size="13" fill="#102a32" text-anchor="start" xml:space="preserve">ถึง 1700 mV</text>
+<rect x="739" y="480" width="196" height="28" rx="14" fill="#e3f1f3" stroke="#e3f1f3" stroke-width="1.5"/>
+<text x="753" y="499" font-size="14" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold">11 dB</text>
+<text x="805" y="499" font-size="13" fill="#102a32" text-anchor="start" xml:space="preserve">ถึง 2300 mV</text>
+<polyline points="527.5,522 527.5,547" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
+<rect x="95" y="550" width="865" height="140" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
+<circle cx="62" cy="576" r="17" fill="#0b7480"/>
+<text x="62" y="582" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">2</text>
+<text x="115" y="582" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">อ่านแรงดัน 256 ครั้ง กระจายตลอด 0.1 วินาที</text>
+<text x="115" y="612" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">0.1 วินาที = ไฟบ้าน 50 Hz ครบ 5 รอบพอดี</text>
+<text x="115" y="634" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">สัญญาณรบกวนจากไฟบ้านขึ้นลง</text>
+<text x="115" y="656" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">จึงหักล้างกันเองเมื่อเฉลี่ย</text>
+<line x1="560" y1="622" x2="940" y2="622" stroke="#0b7480" stroke-width="1.5" stroke-dasharray="5 4"/>
+<polyline points="560.0,623.4 561.3,622.1 562.5,615.4 563.8,617.4 565.1,611.1 566.3,610.1 567.6,610.3 568.9,604.5 570.1,606.4 571.4,601.5 572.7,602.9 573.9,601.5 575.2,597.9 576.5,594.0 577.7,599.2 579.0,598.2 580.3,595.1 581.5,593.0 582.8,596.7 584.1,599.1 585.3,595.7 586.6,604.6 587.9,599.8 589.1,606.3 590.4,609.6 591.7,612.1 592.9,613.0 594.2,611.4 595.5,619.1 596.7,618.6 598.0,620.9 599.3,625.7 600.5,627.0 601.8,633.5 603.1,636.1 604.3,637.4 605.6,635.8 606.9,640.0 608.1,642.8 609.4,642.3 610.7,644.9 611.9,647.4 613.2,644.4 614.5,645.8 615.7,649.9 617.0,647.4 618.3,647.7 619.5,644.4 620.8,644.9 622.1,647.4 623.3,640.7 624.6,646.1 625.9,642.0 627.1,637.3 628.4,640.1 629.7,635.1 630.9,636.3 632.2,628.7 633.5,625.3 634.7,624.1 636.0,619.0 637.3,620.8 638.5,615.0 639.8,613.2 641.1,610.8 642.3,609.4 643.6,604.0 644.9,601.0 646.1,602.9 647.4,599.7 648.7,603.0 649.9,596.6 651.2,596.1 652.5,592.6 653.7,593.6 655.0,597.7 656.3,597.1 657.5,595.2 658.8,601.1 660.1,598.6 661.3,602.1 662.6,604.0 663.9,606.2 665.1,602.5 666.4,609.7 667.7,611.0 668.9,612.3 670.2,611.0 671.5,619.9 672.7,619.7 674.0,621.6 675.3,621.7 676.5,624.9 677.8,627.1 679.1,634.3 680.3,635.7 681.6,638.4 682.9,636.3 684.1,637.7 685.4,645.8 686.7,647.1 687.9,647.9 689.2,648.9 690.5,647.6 691.7,647.1 693.0,649.9 694.3,651.8 695.5,648.1 696.8,647.8 698.1,645.2 699.3,640.9 700.6,641.5 701.9,641.2 703.1,638.5 704.4,635.9 705.7,638.6 706.9,629.4 708.2,627.8 709.5,624.4 710.7,622.3 712.0,622.9 713.3,620.1 714.5,619.8 715.8,612.9 717.1,614.9 718.3,612.5 719.6,609.0 720.9,607.3 722.1,604.0 723.4,604.5 724.7,603.5 725.9,601.0 727.2,600.5 728.5,597.7 729.7,599.9 731.0,593.0 732.3,595.2 733.5,599.4 734.8,599.3 736.1,599.5 737.3,600.6 738.6,604.0 739.9,599.9 741.1,600.7 742.4,607.0 743.7,609.1 744.9,614.7 746.2,617.1 747.5,617.9 748.7,621.2 750.0,619.4 751.3,627.4 752.5,631.2 753.8,626.4 755.1,632.3 756.3,637.8 757.6,636.9 758.9,643.2 760.1,641.1 761.4,639.2 762.7,641.6 763.9,644.2 765.2,648.6 766.5,648.5 767.7,650.5 769.0,645.8 770.3,647.6 771.5,645.2 772.8,648.1 774.1,648.0 775.3,642.0 776.6,639.2 777.9,638.5 779.1,636.9 780.4,634.7 781.7,633.1 782.9,634.8 784.2,629.9 785.5,628.6 786.7,628.5 788.0,625.8 789.3,621.0 790.5,618.5 791.8,612.4 793.1,607.8 794.3,609.4 795.6,603.2 796.9,600.7 798.1,599.0 799.4,602.0 800.7,601.7 801.9,600.4 803.2,599.7 804.5,598.9 805.7,595.1 807.0,592.8 808.3,593.4 809.5,596.7 810.8,596.0 812.1,595.9 813.3,602.8 814.6,599.7 815.9,599.4 817.1,602.3 818.4,604.7 819.7,609.2 820.9,614.0 822.2,611.7 823.5,617.9 824.7,616.9 826.0,618.2 827.3,625.6 828.5,628.2 829.8,626.5 831.1,630.8 832.3,637.6 833.6,640.3 834.9,642.2 836.1,638.1 837.4,640.6 838.7,647.3 839.9,643.1 841.2,642.9 842.5,646.2 843.7,649.1 845.0,647.6 846.3,650.8 847.5,651.3 848.8,643.0 850.1,644.6 851.3,644.3 852.6,639.6 853.9,641.9 855.1,636.4 856.4,634.7 857.7,637.3 858.9,634.6 860.2,631.7 861.5,629.5 862.7,624.0 864.0,623.9 865.3,619.9 866.5,619.5 867.8,610.7 869.1,612.6 870.3,609.3 871.6,606.1 872.9,601.4 874.1,603.3 875.4,597.6 876.7,599.5 877.9,598.0 879.2,597.1 880.5,600.4 881.7,596.6 883.0,598.5 884.3,600.1 885.5,594.2 886.8,599.9 888.1,598.5 889.3,597.7 890.6,600.5 891.9,604.1 893.1,604.5 894.4,606.3 895.7,606.7 896.9,614.6 898.2,613.5 899.5,618.6 900.7,621.1 902.0,619.8 903.3,624.7 904.5,626.9 905.8,628.0 907.1,629.3 908.3,635.5 909.6,636.4 910.9,639.4 912.1,641.2 913.4,641.5 914.7,644.9 915.9,645.5 917.2,646.9 918.5,643.9 919.7,646.3 921.0,645.0 922.3,644.3 923.5,649.4 924.8,646.3 926.1,642.2 927.3,641.8 928.6,645.9 929.9,644.3 931.1,639.9 932.4,640.7 933.7,637.1 934.9,636.0 936.2,628.7 937.5,625.1 938.7,621.5 940.0,624.8" fill="none" stroke="#7a8b92" stroke-width="1.5"/>
+<circle cx="560.0" cy="623.4" r="2.6" fill="#0b7480"/>
+<circle cx="570.1" cy="606.4" r="2.6" fill="#0b7480"/>
+<circle cx="580.3" cy="595.1" r="2.6" fill="#0b7480"/>
+<circle cx="590.4" cy="609.6" r="2.6" fill="#0b7480"/>
+<circle cx="600.5" cy="627.0" r="2.6" fill="#0b7480"/>
+<circle cx="610.7" cy="644.9" r="2.6" fill="#0b7480"/>
+<circle cx="620.8" cy="644.9" r="2.6" fill="#0b7480"/>
+<circle cx="630.9" cy="636.3" r="2.6" fill="#0b7480"/>
+<circle cx="641.1" cy="610.8" r="2.6" fill="#0b7480"/>
+<circle cx="651.2" cy="596.1" r="2.6" fill="#0b7480"/>
+<circle cx="661.3" cy="602.1" r="2.6" fill="#0b7480"/>
+<circle cx="671.5" cy="619.9" r="2.6" fill="#0b7480"/>
+<circle cx="681.6" cy="638.4" r="2.6" fill="#0b7480"/>
+<circle cx="691.7" cy="647.1" r="2.6" fill="#0b7480"/>
+<circle cx="701.9" cy="641.2" r="2.6" fill="#0b7480"/>
+<circle cx="712.0" cy="622.9" r="2.6" fill="#0b7480"/>
+<circle cx="722.1" cy="604.0" r="2.6" fill="#0b7480"/>
+<circle cx="732.3" cy="595.2" r="2.6" fill="#0b7480"/>
+<circle cx="742.4" cy="607.0" r="2.6" fill="#0b7480"/>
+<circle cx="752.5" cy="631.2" r="2.6" fill="#0b7480"/>
+<circle cx="762.7" cy="641.6" r="2.6" fill="#0b7480"/>
+<circle cx="772.8" cy="648.1" r="2.6" fill="#0b7480"/>
+<circle cx="782.9" cy="634.8" r="2.6" fill="#0b7480"/>
+<circle cx="793.1" cy="607.8" r="2.6" fill="#0b7480"/>
+<circle cx="803.2" cy="599.7" r="2.6" fill="#0b7480"/>
+<circle cx="813.3" cy="602.8" r="2.6" fill="#0b7480"/>
+<circle cx="823.5" cy="617.9" r="2.6" fill="#0b7480"/>
+<circle cx="833.6" cy="640.3" r="2.6" fill="#0b7480"/>
+<circle cx="843.7" cy="649.1" r="2.6" fill="#0b7480"/>
+<circle cx="853.9" cy="641.9" r="2.6" fill="#0b7480"/>
+<circle cx="864.0" cy="623.9" r="2.6" fill="#0b7480"/>
+<circle cx="874.1" cy="603.3" r="2.6" fill="#0b7480"/>
+<circle cx="884.3" cy="600.1" r="2.6" fill="#0b7480"/>
+<circle cx="894.4" cy="606.3" r="2.6" fill="#0b7480"/>
+<circle cx="904.5" cy="626.9" r="2.6" fill="#0b7480"/>
+<circle cx="914.7" cy="644.9" r="2.6" fill="#0b7480"/>
+<circle cx="924.8" cy="646.3" r="2.6" fill="#0b7480"/>
+<circle cx="934.9" cy="636.0" r="2.6" fill="#0b7480"/>
+<text x="560" y="678" font-size="12" fill="#587480" text-anchor="middle" xml:space="preserve">0</text>
+<text x="940" y="678" font-size="12" fill="#587480" text-anchor="end" xml:space="preserve">0.1 วินาที</text>
+<text x="750.0" y="678" font-size="12" fill="#587480" text-anchor="middle" xml:space="preserve">จุด = ตำแหน่งที่อ่านค่า · เส้นประ = ค่าเฉลี่ย (ค่าจริง)</text>
+<polyline points="527.5,692 527.5,717" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
+<rect x="95" y="720" width="865" height="150" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
+<circle cx="62" cy="746" r="17" fill="#0b7480"/>
+<text x="62" y="752" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">3</text>
+<text x="115" y="752" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">ตัดค่าผิดปกติทิ้ง แล้วเฉลี่ยตรงกลาง</text>
+<text x="115" y="782" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">เรียงค่าจากน้อยไปมาก</text>
+<text x="115" y="804" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">ตัดทิ้ง 25% ล่างสุด + 25% บนสุด (ค่ากระโดด)</text>
+<text x="115" y="826" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">เฉลี่ย 128 ค่าตรงกลาง → ได้แรงดัน (mV)</text>
+<rect x="560" y="844.0" width="9" height="12.0" fill="#c5d0d4"/>
+<rect x="572" y="838.0" width="9" height="18.0" fill="#c5d0d4"/>
+<rect x="584" y="832.0" width="9" height="24.0" fill="#c5d0d4"/>
+<rect x="596" y="815.8" width="9" height="40.2" fill="#c5d0d4"/>
+<rect x="608" y="815.1" width="9" height="40.9" fill="#c5d0d4"/>
+<rect x="620" y="814.0" width="9" height="42.0" fill="#c5d0d4"/>
+<rect x="632" y="814.0" width="9" height="42.0" fill="#c5d0d4"/>
+<rect x="644" y="811.8" width="9" height="44.2" fill="#c5d0d4"/>
+<rect x="656" y="811.6" width="9" height="44.4" fill="#0b7480"/>
+<rect x="668" y="808.6" width="9" height="47.4" fill="#0b7480"/>
+<rect x="680" y="808.2" width="9" height="47.8" fill="#0b7480"/>
+<rect x="692" y="807.9" width="9" height="48.1" fill="#0b7480"/>
+<rect x="704" y="807.6" width="9" height="48.4" fill="#0b7480"/>
+<rect x="716" y="807.6" width="9" height="48.4" fill="#0b7480"/>
+<rect x="728" y="807.4" width="9" height="48.6" fill="#0b7480"/>
+<rect x="740" y="807.0" width="9" height="49.0" fill="#0b7480"/>
+<rect x="752" y="806.5" width="9" height="49.5" fill="#0b7480"/>
+<rect x="764" y="806.3" width="9" height="49.7" fill="#0b7480"/>
+<rect x="776" y="806.2" width="9" height="49.8" fill="#0b7480"/>
+<rect x="788" y="805.6" width="9" height="50.4" fill="#0b7480"/>
+<rect x="800" y="805.4" width="9" height="50.6" fill="#0b7480"/>
+<rect x="812" y="805.1" width="9" height="50.9" fill="#0b7480"/>
+<rect x="824" y="804.6" width="9" height="51.4" fill="#0b7480"/>
+<rect x="836" y="802.5" width="9" height="53.5" fill="#0b7480"/>
+<rect x="848" y="801.6" width="9" height="54.4" fill="#c5d0d4"/>
+<rect x="860" y="800.0" width="9" height="56.0" fill="#c5d0d4"/>
+<rect x="872" y="799.2" width="9" height="56.8" fill="#c5d0d4"/>
+<rect x="884" y="798.5" width="9" height="57.5" fill="#c5d0d4"/>
+<rect x="896" y="794.6" width="9" height="61.4" fill="#c5d0d4"/>
+<rect x="908" y="768.0" width="9" height="88.0" fill="#c5d0d4"/>
+<rect x="920" y="760.0" width="9" height="96.0" fill="#c5d0d4"/>
+<rect x="932" y="752.0" width="9" height="104.0" fill="#c5d0d4"/>
+<text x="608" y="742" font-size="13" fill="#587480" text-anchor="middle" xml:space="preserve" font-weight="bold">ตัดทิ้ง</text>
+<text x="752" y="742" font-size="13" fill="#0b7480" text-anchor="middle" xml:space="preserve" font-weight="bold">เฉลี่ยส่วนนี้</text>
+<text x="896" y="742" font-size="13" fill="#587480" text-anchor="middle" xml:space="preserve" font-weight="bold">ตัดทิ้ง</text>
+<polyline points="527.5,872 527.5,897" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
+<polygon points="527.5,900 687.5,946 527.5,992 367.5,946" fill="#fff6e0" stroke="#e08a1e" stroke-width="1.5"/>
+<text x="527.5" y="952" font-size="16" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">อยู่ในช่วงที่วัดได้?</text>
+<rect x="95" y="906" width="200" height="80" rx="10" fill="#fdecea" stroke="#fdecea" stroke-width="1.5"/>
+<text x="195" y="932" font-size="13" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">ต่ำเกินไป</text>
+<text x="195" y="953" font-size="13" fill="#102a32" text-anchor="middle" xml:space="preserve">(อยู่ในอากาศ / น้ำบริสุทธิ์)</text>
+<text x="195" y="974" font-size="13" fill="#102a32" text-anchor="middle" xml:space="preserve">จอขึ้น  &lt;35 ppm</text>
+<rect x="760" y="906" width="200" height="80" rx="10" fill="#fdecea" stroke="#fdecea" stroke-width="1.5"/>
+<text x="860" y="932" font-size="13" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">สูงเกิน 2.3 V</text>
+<text x="860" y="953" font-size="13" fill="#102a32" text-anchor="middle" xml:space="preserve">(เกินที่บอร์ดวัดได้)</text>
+<text x="860" y="974" font-size="13" fill="#102a32" text-anchor="middle" xml:space="preserve">จอขึ้น  &gt;1050 ppm</text>
+<polyline points="365.5,946 299,946" fill="none" stroke="#d64545" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aG)"/>
+<text x="327.5" y="938" font-size="13" fill="#d64545" text-anchor="middle" xml:space="preserve" font-weight="bold" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">ไม่</text>
+<polyline points="689.5,946 756,946" fill="none" stroke="#d64545" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aG)"/>
+<text x="727.5" y="938" font-size="13" fill="#d64545" text-anchor="middle" xml:space="preserve" font-weight="bold" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">ไม่</text>
+<polyline points="527.5,994 527.5,1019" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
+<text x="537.5" y="1012.0" font-size="13" fill="#1d8a4a" text-anchor="start" xml:space="preserve" font-weight="bold" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">ใช่</text>
+<rect x="95" y="1022" width="865" height="104" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
+<circle cx="62" cy="1048" r="17" fill="#0b7480"/>
+<text x="62" y="1054" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">4</text>
+<text x="115" y="1054" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">ชดเชยอุณหภูมิเป็นค่าที่ 25 °C</text>
+<text x="115" y="1086" font-size="16" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">V25 = V ÷ (1 + 0.02 × (T − 25))</text>
+<text x="115" y="1112" font-size="13" fill="#587480" text-anchor="start" xml:space="preserve">T = อุณหภูมิน้ำจาก NTC (ขา D32) · น้ำอุ่นขึ้น 1 °C นำไฟฟ้าเพิ่มประมาณ 2% · ไม่ได้ต่อ NTC = ใช้ 25 °C</text>
+<polyline points="527.5,1128 527.5,1153" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
+<rect x="95" y="1156" width="865" height="104" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
+<circle cx="62" cy="1182" r="17" fill="#0b7480"/>
+<text x="62" y="1188" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">5</text>
+<text x="115" y="1188" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">แปลงเป็น TDS (ppm) ด้วยสูตรของ DFRobot</text>
+<text x="115" y="1220" font-size="16" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">TDS = (133.42·V³ − 255.86·V² + 857.39·V) × 0.5 × K</text>
+<text x="115" y="1246" font-size="13" fill="#587480" text-anchor="start" xml:space="preserve">K = 1 คือค่าดิบ · คาลิเบรตแล้ว K = ค่าน้ำยามาตรฐาน ÷ ค่าที่วัดได้ (เครื่องจำไว้ ไม่หายเมื่อปิดไฟ)</text>
+<polyline points="527.5,1262 527.5,1287" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
+<rect x="95" y="1290" width="865" height="84" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
+<circle cx="62" cy="1316" r="17" fill="#0b7480"/>
+<text x="62" y="1322" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">6</text>
+<text x="115" y="1322" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">ตัดค่ากระโดด: ใช้ค่ากลางของ 5 รอบล่าสุด</text>
+<text x="115" y="1356" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">เช่น 150, 151, 190, 150, 149  →  ใช้ 150  (190 ที่กระโดดถูกตัดทิ้ง)</text>
+<polyline points="527.5,1376 527.5,1401" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
+<rect x="95" y="1404" width="865" height="128" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
+<circle cx="62" cy="1430" r="17" fill="#0b7480"/>
+<text x="62" y="1436" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">7</text>
+<text x="115" y="1436" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">ทำให้ตัวเลขนิ่ง แต่ยังตามทันเมื่อเปลี่ยนน้ำ</text>
+<rect x="115" y="1452" width="402.5" height="64" rx="10" fill="#e3f1f3" stroke="#e3f1f3" stroke-width="1.5"/>
+<text x="129" y="1477" font-size="14" fill="#102a32" text-anchor="start" xml:space="preserve">ต่างจากค่าบนจอเกิน 5% ติดกัน 3 รอบ</text>
+<text x="129" y="1499" font-size="14" fill="#102a32" text-anchor="start" xml:space="preserve">→ น้ำเปลี่ยนจริง: กระโดดตามทันที</text>
+<rect x="537.5" y="1452" width="402.5" height="64" rx="10" fill="#e3f1f3" stroke="#e3f1f3" stroke-width="1.5"/>
+<text x="551.5" y="1477" font-size="14" fill="#102a32" text-anchor="start" xml:space="preserve">ต่างไม่มาก</text>
+<text x="551.5" y="1499" font-size="14" fill="#102a32" text-anchor="start" xml:space="preserve">→ ค่อยๆ ตามทีละ 15% (ตัวเลขไม่กะพริบ)</text>
+<polyline points="527.5,1534 527.5,1559" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
+<rect x="95" y="1562" width="865" height="84" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
+<circle cx="62" cy="1588" r="17" fill="#0b7480"/>
+<text x="62" y="1594" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">8</text>
+<text x="115" y="1594" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">เช็กความนิ่ง</text>
+<text x="115" y="1628" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">ค่า 3 วินาทีล่าสุดต่างกันไม่เกิน 2%</text>
+<rect x="425" y="1608" width="96" height="28" rx="14" fill="#e6f5ec" stroke="#e6f5ec" stroke-width="1.5"/>
+<text x="473" y="1627" font-size="14" fill="#1d8a4a" text-anchor="middle" xml:space="preserve" font-weight="bold">Stable</text>
+<text x="535" y="1627" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">ยังไม่ถึง →</text>
+<rect x="625" y="1608" width="120" height="28" rx="14" fill="#fff6e0" stroke="#fff6e0" stroke-width="1.5"/>
+<text x="685" y="1627" font-size="14" fill="#e08a1e" text-anchor="middle" xml:space="preserve" font-weight="bold">Settling...</text>
+<polyline points="527.5,1648 527.5,1673" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
+<rect x="95" y="1676" width="865" height="148" rx="10" fill="#e3f1f3" stroke="#0b7480" stroke-width="1.5"/>
+<circle cx="62" cy="1702" r="17" fill="#0b7480"/>
+<text x="62" y="1708" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">9</text>
+<text x="115" y="1708" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">แสดงผล</text>
+<rect x="120" y="1721" width="200" height="96" rx="8" fill="#1d2b36" stroke="#1d2b36" stroke-width="1.5"/>
+<rect x="125" y="1726" width="190" height="86" rx="4" fill="#2a55c4" stroke="#1b3a8f" stroke-width="1"/>
+<text x="135" y="1747" font-size="14" fill="#ffffff" text-anchor="start" xml:space="preserve" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">TDS(cal)  T:27.0C</text>
+<text x="135" y="1765" font-size="14" fill="#ffffff" text-anchor="start" xml:space="preserve" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">TDS : 150 ppm</text>
+<text x="135" y="1783" font-size="14" fill="#ffffff" text-anchor="start" xml:space="preserve" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">Stable</text>
+<text x="135" y="1801" font-size="14" fill="#ffffff" text-anchor="start" xml:space="preserve" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">Result: 150 ppm</text>
+<rect x="355" y="1726" width="585" height="40" rx="6" fill="#102a32" stroke="#102a32" stroke-width="1.5"/>
+<text x="367" y="1751" font-size="13" fill="#d8f3f6" text-anchor="start" xml:space="preserve" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">TDS: 150 ppm  Stable  T: 27.0C  (A: 400.2 mV, 0dB, K=1.0445)</text>
+<text x="355" y="1790" font-size="13" fill="#587480" text-anchor="start" xml:space="preserve">ซ้าย: จอ LCD · ขวา: Serial Monitor (ส่งทุก 1 วินาที)</text>
+<text x="355" y="1810" font-size="13" fill="#587480" text-anchor="start" xml:space="preserve">กดปุ่มเขียว = รอจนนิ่ง แล้วค้างผลที่แถวล่าง (ดูแผนภาพปุ่ม)</text>
+<polyline points="962,1696 984,1696 984,430 964,430" fill="none" stroke="#7a8b92" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#aG)"/>
+<text x="978" y="1060" font-size="14" fill="#7a8b92" text-anchor="middle" xml:space="preserve" font-weight="bold" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round" transform="rotate(-90 978 1060)">วนซ้ำทุก 0.2 วินาที</text></svg>
