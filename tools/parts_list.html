@@ -41,7 +41,7 @@
   <tr><td class="c">1</td><td>บอร์ด ESP32</td><td>DOIT ESP32 DEVKIT V1 (30 ขา)</td><td class="c">1</td><td>ประมวลผล อ่านค่าเซนเซอร์ และปล่อย WiFi ให้มือถือเชื่อมต่อ</td></tr>
   <tr><td class="c">2</td><td>บอร์ดขยาย ESP32</td><td>ESP32 30P Expansion Board (ช่อง S / V / G)</td><td class="c">1</td><td>เสียบสายเข้าขา ESP32 ได้สะดวก</td></tr>
   <tr><td class="c">3</td><td>จอ LCD</td><td>20×4 ตัวอักษร พร้อมโมดูล I2C (PCF8574)</td><td class="c">1</td><td>แสดงค่า pH, TDS, อุณหภูมิ และสถานะ</td></tr>
-  <tr><td class="c">4</td><td>ปุ่มกดสีเขียว</td><td>ปุ่มกด ใช้ขั้ว NO 2 ขั้ว</td><td class="c">1</td><td>กด = เริ่มวัด แล้วส่งผลไปหน้าเว็บ</td></tr>
+  <tr><td class="c">4</td><td>ปุ่มกดสีเขียว และ ปุ่มกดสีแดง</td><td>ปุ่มกด ใช้ขั้ว NO 2 ขั้ว</td><td class="c">อย่างละ 1</td><td>เขียว = เริ่มวัด แล้วส่งผลไปหน้าเว็บ · แดง = ยกเลิก / หยุดวัด</td></tr>
   <tr><td class="c">5</td><td>เซนเซอร์ TDS</td><td>บอร์ด TDS Meter V1.0 + หัววัด 2 ขั้ว</td><td class="c">1</td><td>วัดปริมาณสารที่ละลายในน้ำ (ppm)</td></tr>
   <tr><td class="c">6</td><td>เซนเซอร์ pH</td><td>โมดูล pH (PH-4502C) + หัววัดแก้วขั้วต่อ BNC</td><td class="c">1</td><td>วัดความเป็นกรด-ด่าง (0–14)</td></tr>
   <tr><td class="c">7</td><td>หัววัดอุณหภูมิ</td><td>เทอร์มิสเตอร์ NTC 10 kΩ (B3950) หุ้มสแตนเลส 2 สาย</td><td class="c">1</td><td>วัดอุณหภูมิน้ำ ใช้ชดเชยค่า TDS และ pH</td></tr>
@@ -72,7 +72,8 @@
 <table>
   <tr><th>ช่อง ESP32</th><th>ต่อกับ</th><th>หมายเหตุ</th></tr>
   <tr><td>D21 / D22</td><td>จอ LCD (SDA / SCL)</td><td>สื่อสารแบบ I2C</td></tr>
-  <tr><td>D15</td><td>ปุ่มเขียว</td><td>ใช้ตัวต้านทานดึงขึ้นภายใน ESP32</td></tr>
+  <tr><td>D15</td><td>ปุ่มเขียว</td><td rowspan="2">ใช้ตัวต้านทานดึงขึ้นภายใน ESP32</td></tr>
+  <tr><td>D4</td><td>ปุ่มแดง</td></tr>
   <tr><td>D34</td><td>TDS (ขา A ผ่าน 4.7 kΩ + ตัวกรอง)</td><td rowspan="3">ขาอนาล็อกกลุ่ม ADC1 อ่านค่าได้แม้เปิด WiFi</td></tr>
   <tr><td>D35</td><td>pH (ขา Po ผ่านตัวแบ่งแรงดัน + ตัวกรอง)</td></tr>
   <tr><td>D32</td><td>หัววัดอุณหภูมิ NTC</td></tr>
@@ -138,7 +139,7 @@
 </table>
 </div>
 <div>
-<h3>3.5 จอ LCD และปุ่มเขียว (ต่อตรงที่บอร์ดขยาย)</h3>
+<h3>3.5 จอ LCD ปุ่มเขียว และปุ่มแดง (ต่อตรงที่บอร์ดขยาย)</h3>
 <table>
   <tr><th>ขา</th><th>ไปที่</th></tr>
   <tr><td>LCD SDA</td><td>S ของ D21</td></tr>
@@ -147,6 +148,8 @@
   <tr><td>LCD GND</td><td>G</td></tr>
   <tr><td>ปุ่มเขียว ขั้ว NO ที่ 1</td><td>S ของ D15</td></tr>
   <tr><td>ปุ่มเขียว ขั้ว NO ที่ 2</td><td>G</td></tr>
+  <tr><td>ปุ่มแดง ขั้ว NO ที่ 1</td><td>S ของ D4</td></tr>
+  <tr><td>ปุ่มแดง ขั้ว NO ที่ 2</td><td>G (ของ D4 ก็ได้)</td></tr>
 </table>
 </div>
 </div>
@@ -170,7 +173,7 @@
 <div class="fig"><img src="../docs/wiring-breadboard.png" alt="ภาพการต่อบนเบรดบอร์ด"><div class="cap">ภาพที่ 1 การต่อชิ้นส่วนบนเบรดบอร์ดแล้วต่อเข้า ESP32 (ป้ายบอกค่าตัวเก็บประจุและตัวต้านทาน)</div></div>
 
 <h2 class="page">5. แผนผังวงจรทั้งเครื่อง</h2>
-<div class="fig"><img src="../docs/wiring.png" alt="แผนผังวงจร"><div class="cap">ภาพที่ 2 แผนผังวงจร (บอร์ด TDS ใช้ไฟ 3V3 หรือ 5V ก็ได้ ขา A ออกไม่เกินประมาณ 2.3 V)</div></div>
+<div class="fig"><img src="../docs/wiring.png" alt="แผนผังวงจร" style="max-height: 150mm"><div class="cap">ภาพที่ 2 แผนผังวงจร (บอร์ด TDS ใช้ไฟ 3V3 หรือ 5V ก็ได้ ขา A ออกไม่เกินประมาณ 2.3 V)</div></div>
 
 <h3>โปรแกรมที่ใช้</h3>
 <table>

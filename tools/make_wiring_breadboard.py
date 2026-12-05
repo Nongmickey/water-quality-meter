@@ -126,30 +126,37 @@ epins = [("VIN (5V)", 84), ("3V3", 108), ("G", 144), ("S ของ D34", 216), (
 for lab, y in epins:
     A(f'<rect x="223" y="{y-7}" width="14" height="14" fill="#d9c27a" stroke="#8a7330"/>')
     text(212, y + 5, lab, 14, "#ffffff", "end")
-# ขาด้านล่างของบอร์ดขยาย: จอ LCD และปุ่มเขียว (ต่อตรง ไม่ผ่านเบรดบอร์ด)
-bpins = [("D21", 52), ("D22", 84), ("VIN", 116), ("G", 148), ("D15", 188), ("G", 220)]
+# ขาด้านล่างของบอร์ดขยาย: จอ LCD ปุ่มเขียว และปุ่มแดง (ต่อตรง ไม่ผ่านเบรดบอร์ด)
+bpins = [("D21", 46), ("D22", 70), ("VIN", 94), ("G", 118), ("D15", 148), ("G", 172), ("D4", 200), ("G", 224)]
 for lab, x in bpins:
     A(f'<rect x="{x-7}" y="653" width="14" height="14" fill="#d9c27a" stroke="#8a7330"/>')
-    text(x, 640, lab, 11, "#ffffff", "middle", True)
+    text(x, 640, lab, 10.5, "#ffffff", "middle", True)
 
 # จอ LCD
-A('<rect x="30" y="740" width="146" height="110" rx="8" fill="#eef4f5" stroke="#0b7480" stroke-width="2"/>')
-for lab, x, col in [("SDA", 52, BLUE), ("SCL", 84, PURPLE), ("VCC", 116, RED), ("GND", 148, BLACK)]:
+A('<rect x="30" y="740" width="106" height="110" rx="8" fill="#eef4f5" stroke="#0b7480" stroke-width="2"/>')
+for lab, x, col in [("SDA", 46, BLUE), ("SCL", 70, PURPLE), ("VCC", 94, RED), ("GND", 118, BLACK)]:
     A(f'<line x1="{x}" y1="667" x2="{x}" y2="733" stroke="{col}" stroke-width="4"/>')
     A(f'<rect x="{x-7}" y="733" width="14" height="14" fill="#d9c27a" stroke="#8a7330"/>')
-    text(x, 764, lab, 10.5, INK, "middle", True)
-text(103, 800, "จอ LCD 20×4", 14, INK, "middle", True)
-text(103, 820, "(I2C)", 12, MUTED, "middle")
+    text(x, 764, lab, 9.5, INK, "middle", True)
+text(83, 800, "จอ LCD 20×4", 14, INK, "middle", True)
+text(83, 820, "(I2C)", 12, MUTED, "middle")
 
-# ปุ่มเขียว
-A('<polyline points="188,667 188,760 194,770" fill="none" stroke="#1d8a4a" stroke-width="4"/>')
-A('<polyline points="220,667 220,760 214,770" fill="none" stroke="#2b2b2b" stroke-width="4"/>')
-A('<circle cx="204" cy="790" r="24" fill="#2e9e5b" stroke="#1d6b3c" stroke-width="3"/>')
-A('<circle cx="204" cy="790" r="14" fill="#3cbf72"/>')
-text(204, 836, "ปุ่มเขียว", 13, INK, "middle", True)
-text(204, 854, "= เริ่มวัด", 13, GREEN, "middle", True)
-text(230, 700, "ขั้ว NO", 11, MUTED, "start")
-text(230, 714, "ทั้ง 2 ขั้ว", 11, MUTED, "start")
+
+def button(x1, x2, wire, ring, face, name, job, job_color):
+    """ปุ่มกด: ขั้ว NO 2 ขั้ว ต่อขา x1 (สัญญาณ) และ x2 (G)"""
+    cx = (x1 + x2) / 2
+    A(f'<polyline points="{x1},667 {x1},762 {x1+5},772" fill="none" stroke="{wire}" stroke-width="4"/>')
+    A(f'<polyline points="{x2},667 {x2},762 {x2-5},772" fill="none" stroke="#2b2b2b" stroke-width="4"/>')
+    A(f'<circle cx="{cx}" cy="790" r="19" fill="{ring}" stroke="#2b2b2b" stroke-width="2.5"/>')
+    A(f'<circle cx="{cx}" cy="790" r="11" fill="{face}"/>')
+    text(cx, 830, name, 12.5, INK, "middle", True)
+    text(cx, 848, job, 12.5, job_color, "middle", True)
+
+
+button(148, 172, GREEN, "#2e9e5b", "#3cbf72", "เขียว", "เริ่มวัด", GREEN)
+button(200, 224, RED, "#c0392b", "#ec6b5e", "แดง", "ยกเลิก", RED)
+text(240, 700, "ปุ่มใช้ขั้ว NO", 11, MUTED, "start")
+text(240, 714, "ทั้ง 2 ขั้ว", 11, MUTED, "start")
 
 # ---------- โมดูล ----------
 A('<rect x="860" y="140" width="300" height="104" rx="8" fill="#eef4f5" stroke="#0b7480" stroke-width="2"/>')
@@ -275,7 +282,8 @@ for r in (6, 13):
 # ---------- คำอธิบาย ----------
 y = 905
 notes = [
-    ("จอ LCD: SDA→D21, SCL→D22, VCC→VIN (5V), GND→G · ปุ่มเขียว (กด = เริ่มวัด): ขั้ว NO ขั้วหนึ่ง→D15, อีกขั้ว→G · ต่อตรงที่บอร์ดขยาย ไม่ผ่านเบรดบอร์ด", True),
+    ("จอ LCD: SDA→D21, SCL→D22, VCC→VIN (5V), GND→G · ต่อตรงที่บอร์ดขยาย ไม่ผ่านเบรดบอร์ด (เช่นเดียวกับปุ่มทั้ง 2 ปุ่ม)", True),
+    ("ปุ่มเขียว (กด = เริ่มวัด): ขั้ว NO ขั้วหนึ่ง→S ของ D15, อีกขั้ว→G · ปุ่มแดง (กด = ยกเลิก/หยุด): ขั้ว NO ขั้วหนึ่ง→S ของ D4, อีกขั้ว→G", True),
     ("ราง + ซ้าย = 3V3 · ราง − ซ้าย = GND · ราง + ขวา = 5V (VIN) · ราง − ขวา = GND   (แต่ละแถว a–e ต่อถึงกัน, f–j ต่อถึงกัน, ร่องกลางไม่ต่อ)", True),
     ("① TDS แถว 6: A→j6 · 4.7k คร่อมร่อง e6–f6 · 104: a6→ราง− · 10µF: ขา+ b6, ขา− ราง− · c6→D34 · บอร์ด TDS + → ราง+ขวา (5V), − → ราง−ขวา", False),
     ("② pH แถว 13: Po→j13 · 4.7k คร่อมร่อง e13–f13 · 4.7k อีกตัว a13→ราง− · 104: b13→ราง− · 10µF: ขา+ c13, ขา− ราง− · d13→D35 · V+→ราง+ขวา, G→ราง−ขวา", False),

@@ -5,6 +5,7 @@
  *   1) เซนเซอร์ pH, TDS, อุณหภูมิ อ่านค่าทุก 1 วินาที แสดงบนจอ LCD 20x4
  *      เซนเซอร์ตัวไหนไม่ได้ต่อ/ไม่ได้จุ่มน้ำ จะแสดงเป็น "-"
  *   2) กดปุ่มสีเขียว (หรือกด "เริ่มวัด" บนหน้าเว็บ) -> วัดตามขั้นตอนมาตรฐาน แล้วส่งผลไปหน้าเว็บ
+ *      กดปุ่มสีแดง = ยกเลิกการวัด (ไม่บันทึก) / ปิดหน้าข้อมูล WiFi / ล้างข้อความแถวล่าง
  *   3) หน้าเว็บ (เปิดจากมือถือ) วิเคราะห์น้ำด้วย AI, ทำกราฟ, บันทึกประวัติ วันเวลา สถานที่
  *
  * หลักการวัด
@@ -346,7 +347,7 @@ void stepMeasure() {
   if (winCount < STABLE_WINDOW) winCount++;
 
   unsigned long elapsed = millis() - measureStart;
-  showStatus("Wait stable... " + String(elapsed / 1000) + "s", 2000);
+  showStatus("Wait " + String(elapsed / 1000) + "s  RED=stop", 2000);
   drawLcd();
   if (winCount < STABLE_WINDOW) return;
 
@@ -382,6 +383,28 @@ void handleButton() {
     infoUntil = millis() + 6000;
     drawLcd();
   }
+}
+
+// ปุ่มแดง: ยกเลิกการวัด (ไม่บันทึก) / ปิดหน้าข้อมูล WiFi / ล้างข้อความแถวล่าง
+void handleRedButton() {
+  static bool lastState = HIGH;
+  static unsigned long lastChange = 0;
+  bool state = digitalRead(PIN_BUTTON_RED);
+  if (state == lastState || millis() - lastChange <= 40) return;   // กันปุ่มเด้ง
+  lastChange = millis();
+  lastState = state;
+  if (state != LOW) return;      // ทำงานตอนกดลง
+  if (measuring || measureRequested) {
+    measuring = false;
+    measureRequested = false;
+    Serial.println("ยกเลิกการวัด (ปุ่มแดง) ไม่บันทึกผล");
+    showStatus("Cancelled", 3000);
+  } else if (millis() < infoUntil) {
+    infoUntil = 0;
+  } else {
+    statusUntil = 0;
+  }
+  drawLcd();
 }
 
 // ================= Web API =================
@@ -475,6 +498,7 @@ void handleRoot() {
 // ================= คาลิเบรตผ่าน Serial Monitor =================
 void printHelp() {
   Serial.println(F("คำสั่ง: cal7 (จุ่มน้ำยา pH 6.86) | cal4 (จุ่มน้ำยา pH 4.00) | tds <ppmจริง> | show | reset"));
+  Serial.println(F("ปุ่มเขียว: กด = วัด, กดค้าง 2 วินาที = ข้อมูล WiFi | ปุ่มแดง: ยกเลิกการวัด"));
 }
 
 void handleSerial() {
@@ -535,6 +559,7 @@ void setup() {
 
   analogReadResolution(12);  // ค่าเริ่มต้นของ ESP32 อ่านได้ 0-3.1V อยู่แล้ว
   pinMode(PIN_BUTTON, INPUT_PULLUP);
+  pinMode(PIN_BUTTON_RED, INPUT_PULLUP);
 
   prefs.begin("wqm", false);
   if (!RAW_MODE) {             // โหมดค่าดิบ: ใช้สูตรมาตรฐาน ไม่โหลดค่าคาลิเบรต
@@ -572,6 +597,7 @@ void loop() {
   static unsigned long lastRead = 0;
 
   handleButton();
+  handleRedButton();
   server.handleClient();
   handleSerial();
 

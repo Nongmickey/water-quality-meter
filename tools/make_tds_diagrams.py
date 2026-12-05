@@ -2,7 +2,7 @@
 """วาดแผนภาพการทำงานของโปรแกรม TDS (firmware/tds_fine_ppm)
 
   docs/tds-flow.svg     ทางเดินสัญญาณ + ขั้นตอนประมวลผล 1 รอบ
-  docs/tds-buttons.svg  การใช้ปุ่มเขียว เมนู คาลิเบรต และตรวจ
+  docs/tds-buttons.svg  การใช้ปุ่มเขียว ปุ่มแดง เมนู คาลิเบรต และตรวจ
 
 วิธีใช้:  python3 tools/make_tds_diagrams.py
 แล้วแปลงเป็น .png ด้วย Playwright (เปิด .svg ใน Chromium แล้ว screenshot ขนาดเท่า viewBox)
@@ -52,7 +52,7 @@ class Svg:
     def arrow(self, pts, color=GRAY, w=2.5, dash=False, label=None, at=None, lcolor=None, lanchor="middle"):
         d = " ".join(f"{x},{y}" for x, y in pts)
         da = ' stroke-dasharray="7 6"' if dash else ""
-        mid = {TEAL: "aT", ORANGE: "aO", GRAY: "aG", INK: "aI"}.get(color, "aG")
+        mid = {TEAL: "aT", ORANGE: "aO", GRAY: "aG", INK: "aI", RED: "aR"}.get(color, "aG")
         self.add(f'<polyline points="{d}" fill="none" stroke="{color}" stroke-width="{w}" stroke-linejoin="round"{da} marker-end="url(#{mid})"/>')
         if label:
             lx, ly = at if at else ((pts[0][0] + pts[-1][0]) / 2, (pts[0][1] + pts[-1][1]) / 2 - 6)
@@ -71,7 +71,7 @@ class Svg:
                 '<defs>'
                 + "".join(f'<marker id="{i}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
                           f'<path d="M0,0 L10,5 L0,10 z" fill="{c}"/></marker>'
-                          for i, c in (("aT", TEAL), ("aO", ORANGE), ("aG", GRAY), ("aI", INK)))
+                          for i, c in (("aT", TEAL), ("aO", ORANGE), ("aG", GRAY), ("aI", INK), ("aR", RED)))
                 + '</defs>'
                 f'<rect width="{self.w}" height="{self.h}" fill="#ffffff"/>')
         path = DOCS / name
@@ -242,16 +242,16 @@ def flow():
 
 
 # ======================================================================
-# แผนภาพ 2: ปุ่มเขียว เมนู คาลิเบรต
+# แผนภาพ 2: ปุ่มเขียว ปุ่มแดง เมนู คาลิเบรต
 # ======================================================================
 def buttons():
     W = 1100
     s = Svg(W, 1760)
-    s.text(W / 2, 46, "การใช้ปุ่มเขียว และขั้นตอนคาลิเบรต", 28, INK, "middle", bold=True)
-    s.text(W / 2, 76, "โปรแกรม tds_fine_ppm · ปุ่มเดียวใช้ได้ทุกอย่าง", 15, MUTED, "middle")
+    s.text(W / 2, 46, "การใช้ปุ่มเขียว ปุ่มแดง และขั้นตอนคาลิเบรต", 28, INK, "middle", bold=True)
+    s.text(W / 2, 76, "โปรแกรม tds_fine_ppm · ปุ่มเขียว = วัด/เลือก · ปุ่มแดง = หยุด/ยกเลิก/ย้อนกลับ (กดสั้นหรือค้างก็ได้)", 15, MUTED, "middle")
     # คำอธิบายเส้น
-    for lx, color, dash, label in ((190, TEAL, False, "กด 1 ครั้ง"), (370, ORANGE, False, "กดค้าง (ประมาณ 1.5 วินาที)"),
-                                   (700, GRAY, True, "ไปเอง (อัตโนมัติ)")):
+    for lx, color, dash, label in ((50, TEAL, False, "กดเขียว 1 ครั้ง"), (290, ORANGE, False, "กดเขียวค้าง (ประมาณ 1.5 วินาที)"),
+                                   (620, RED, False, "กดปุ่มแดง"), (850, GRAY, True, "ไปเอง (อัตโนมัติ)")):
         s.arrow([(lx, 104), (lx + 46, 104)], color, 3, dash=dash)
         s.text(lx + 56, 109, label, 14, INK)
 
@@ -272,10 +272,11 @@ def buttons():
     # แถว 1: หน้าปกติ + วัด 1 ครั้ง
     state(CL, 130, "หน้าปกติ", ["TDS(cal)  T:27.0C", "TDS : 150 ppm", "Stable", "GREEN = measure"],
           ["โชว์ค่าตลอดเวลา", "(cal) = คาลิเบรตแล้ว · (raw) = ค่าดิบ"], accent=True)
-    state(RX, 130, "วัด 1 ครั้ง", ["TDS(cal)  T:27.0C", "TDS : 150 ppm", "Measuring... 2s", "GREEN = measure"],
+    state(RX, 130, "วัด 1 ครั้ง", ["TDS(cal)  T:27.0C", "TDS : 150 ppm", "Measuring... 2s", "RED = stop"],
           ["รอจนค่านิ่ง แล้วค้างผลที่แถวล่าง", "เช่น Result: 150 ppm"], w=RW)
     s.arrow([(CL + CW + 2, 200), (RX - 3, 200)], TEAL, 3, label="กด 1 ครั้ง", at=((CL + CW + RX) / 2, 190))
-    s.arrow([(RX - 2, 272), (CL + CW + 3, 272)], GRAY, 3, dash=True, label="ได้ผลแล้ว", at=((CL + CW + RX) / 2, 262))
+    s.arrow([(RX - 2, 258), (CL + CW + 3, 258)], GRAY, 3, dash=True, label="ได้ผลแล้ว", at=((CL + CW + RX) / 2, 248))
+    s.arrow([(RX - 2, 298), (CL + CW + 3, 298)], RED, 3, label="แดง = หยุดวัด", at=((CL + CW + RX) / 2, 288))
 
     # แถว 2: เมนู + Reset
     s.arrow([(CX, 332), (CX, 397)], ORANGE, 3, label="กดค้าง", at=(CX + 10, 370), lanchor="start")
@@ -285,7 +286,8 @@ def buttons():
           ["ลบค่าคาลิเบรต", "กลับเป็นค่าดิบ"], w=RW)
     s.arrow([(CL + CW + 2, 500), (RX - 3, 500)], ORANGE, 3, label="Reset", at=((CL + CW + RX) / 2, 490))
     s.arrow([(RX + RW / 2, 398), (RX + RW / 2, 366), (CL + CW - 20, 366), (CL + CW - 20, 335)], GRAY, 3, dash=True)
-    s.arrow([(CL - 2, 500), (BUS + 2, 500)], ORANGE, 3, label="Exit", at=(190, 492))
+    s.arrow([(CL - 2, 490), (BUS + 2, 490)], ORANGE, 3, label="Exit", at=(190, 482))
+    s.arrow([(CL - 2, 530), (BUS + 2, 530)], RED, 3, label="แดง = ออก", at=(190, 522))
 
     # แถว 3: เลือกน้ำยา + ตาราง
     s.arrow([(CX, 592), (CX, 667)], ORANGE, 3, label="Calibrate หรือ Check", at=(CX + 10, 636), lanchor="start")
@@ -295,30 +297,34 @@ def buttons():
     s.lines(RX + 18, 710, ["น้ำยาที่ใช้", "707 = น้ำยา 1413 µS/cm", "        (หรือ KCl 0.75 g / น้ำกลั่น 1 L)",
                            "500 = เกลือแกง 0.50 g / น้ำกลั่น 1 L", "359 = น้ำยา 1413 ผสมน้ำกลั่น 1:1",
                            "แนะนำ: คาลิเบรต 707 → ตรวจ 359"], 13, 22, INK, bold_first=True)
-    s.arrow([(CL - 2, 780), (CL - 25, 780), (CL - 25, 560), (CL - 3, 560)], ORANGE, 2.5, label="Back", at=(CL - 33, 676), lanchor="end")
+    s.arrow([(CL - 2, 770), (CL - 25, 770), (CL - 25, 560), (CL - 3, 560)], ORANGE, 2.5, label="Back", at=(CL - 33, 660), lanchor="end")
+    s.arrow([(CL - 2, 800), (CL - 50, 800), (CL - 50, 580), (CL - 3, 580)], RED, 2.5, label="แดง", at=(CL - 58, 700), lanchor="end")
 
     # แถว 4: จุ่มหัววัด
     s.arrow([(CX, 842), (CX, 937)], ORANGE, 3, label="กดค้างที่น้ำยา", at=(CX + 10, 896), lanchor="start")
-    state(CL, 940, "จุ่มหัววัดในน้ำยา", ["CAL 707  T:27.0C", "Now : 679 ppm", "Averaging 3/5s", "Hold GREEN = cancel"],
+    state(CL, 940, "จุ่มหัววัดในน้ำยา", ["CAL 707  T:27.0C", "Now : 679 ppm", "Averaging 3/5s", "RED = cancel"],
           ["รอจนค่านิ่ง แล้วเฉลี่ยต่ออีก 5 วินาที", "ระหว่างนี้วางหัววัดนิ่งๆ"])
-    s.arrow([(CL - 2, 1040), (BUS + 2, 1040)], ORANGE, 3, label="กดค้าง = ยกเลิก", at=(190, 1032))
+    s.arrow([(CL - 2, 1020), (BUS + 2, 1020)], RED, 3, label="แดง = ยกเลิก", at=(190, 1012))
+    s.arrow([(CL - 2, 1064), (BUS + 2, 1064)], ORANGE, 3, label="หรือกดเขียวค้าง", at=(190, 1056))
 
     # แถว 5: ผลคาลิเบรต / ผลตรวจ
     gc, hc = GX + 165, HX + 165
     s.arrow([(CX - 70, 1132), (CX - 70, 1176), (gc, 1176), (gc, 1207)], GRAY, 3, dash=True, label="ถ้าเลือก Calibrate", at=((CX - 70 + gc) / 2, 1168))
     s.arrow([(CX + 70, 1132), (CX + 70, 1176), (hc, 1176), (hc, 1207)], GRAY, 3, dash=True, label="ถ้าเลือก Check", at=((CX + 70 + hc) / 2, 1168))
-    state(GX, 1210, "ผลคาลิเบรต", ["Read : 676.9 ppm", "Std  : 707 ppm", "New K: 1.0445", "GREEN=save hold=no"],
+    state(GX, 1210, "ผลคาลิเบรต", ["Read : 676.9 ppm", "Std  : 707 ppm", "New K: 1.0445", "GREEN=save  RED=no"],
           ["ถ้า K ผิดปกติ (ต่ำกว่า 0.4 หรือเกิน 2.5)", "จะแจ้งเตือนและไม่บันทึก"])
-    state(HX, 1210, "ผลตรวจ (Check)", ["Read : 360.4 ppm", "Std  : 359 ppm", "Error: +0.4% PASS", "GREEN = back"],
+    state(HX, 1210, "ผลตรวจ (Check)", ["Read : 360.4 ppm", "Std  : 359 ppm", "Error: +0.4% PASS", "GREEN/RED = back"],
           ["PASS ผิดไม่เกิน 5% · FAIR ไม่เกิน 10%", "FAIL เกิน 10% → คาลิเบรตใหม่"])
-    s.arrow([(GX - 2, 1300), (BUS + 2, 1300)], ORANGE, 3, label="ยกเลิก", at=((GX + BUS) / 2, 1292))
+    s.arrow([(GX - 2, 1290), (BUS + 2, 1290)], RED, 3, label="แดง", at=((GX + BUS) / 2, 1282))
+    s.arrow([(GX - 2, 1330), (BUS + 2, 1330)], ORANGE, 3, label="กดค้าง", at=((GX + BUS) / 2, 1322))
+    s.text((GX + BUS) / 2, 1356, "= ไม่บันทึก", 13, INK, "middle", bold=True, halo=True)
 
     # แถว 6: บันทึกแล้ว
     s.arrow([(gc, 1402), (gc, 1477)], TEAL, 3, label="กด 1 ครั้ง = บันทึก", at=(gc + 10, 1446), lanchor="start")
     state(GX, 1480, "บันทึกแล้ว", ["Calibrated! Saved", "K = 1.0445", "Next: menu > Check", "with other solution"],
           ["เครื่องจำค่าไว้ ไม่หายเมื่อปิดไฟ", "กลับหน้าปกติเองใน 4 วินาที"])
     s.arrow([(GX - 2, 1580), (BUS + 2, 1580)], GRAY, 3, dash=True)
-    s.arrow([(hc, 1402), (hc, 1720), (BUS + 2, 1720)], TEAL, 3, label="กด 1 ครั้ง = กลับ", at=(hc + 10, 1560), lanchor="start")
+    s.arrow([(hc, 1402), (hc, 1720), (BUS + 2, 1720)], TEAL, 3, label="กดเขียวหรือแดง = กลับ", at=(hc + 10, 1560), lanchor="start")
 
     # เส้นกลับหน้าปกติ
     s.add(f'<polyline points="{BUS},1720 {BUS},230 {CL - 4},230" fill="none" stroke="{GRAY}" stroke-width="3" marker-end="url(#aG)"/>')

@@ -10,6 +10,14 @@
  *     Reset to raw  = ลบค่าคาลิเบรต กลับเป็นค่าดิบ
  *     Exit          = ออก
  *
+ * ===== วิธีใช้ปุ่มแดง (หยุด / ยกเลิก / ย้อนกลับ) กดสั้นหรือค้างก็ได้ =====
+ *   ระหว่างวัด           = หยุดวัด
+ *   หน้าปกติ              = ล้างผลที่ค้างไว้แถวล่าง
+ *   ในเมนู               = ออกจากเมนู (หน้าเลือกน้ำยา = ย้อนกลับไปเมนู)
+ *   ระหว่างคาลิเบรต/ตรวจ  = ยกเลิก
+ *   หน้าผล K ใหม่         = ไม่บันทึก
+ *   หน้าผลตรวจ/ข้อความ    = กลับหน้าปกติ
+ *
  * ===== คาลิเบรต =====
  *   1. ล้างหัววัดด้วยน้ำกลั่น แล้วจุ่มน้ำยามาตรฐานเล็กน้อยเพื่อล้างอีกรอบ
  *   2. กดค้าง -> Calibrate -> เลือกน้ำยา:
@@ -18,7 +26,7 @@
  *        359 KCl 1413 x1/2 = น้ำยา 1413 ผสมน้ำกลั่น 1:1
  *   3. จุ่มหัววัดกลางแก้ว ไม่ให้ชนก้นหรือข้างแก้ว แล้ววางนิ่งๆ
  *      เครื่องรอจนค่านิ่ง แล้วเฉลี่ยอีก 5 วินาที
- *   4. จอโชว์ค่า K ใหม่ -> กด 1 ครั้ง = บันทึก, กดค้าง = ยกเลิก
+ *   4. จอโชว์ค่า K ใหม่ -> กดปุ่มเขียว 1 ครั้ง = บันทึก, กดปุ่มแดง = ไม่บันทึก
  *   5. ตรวจด้วย Check กับน้ำยาอีกค่าหนึ่ง (เช่น 359) ควรได้ PASS
  *
  * ===== สิ่งที่ทำให้ค่าละเอียดและนิ่ง =====
@@ -40,6 +48,7 @@
  *   บอร์ด TDS  + -> 5V (หรือ 3V3)   - -> G   A -> S ของ D34
  *   หัววัดอุณหภูมิ NTC: 3V3 -> 4.7k -> D32, NTC ระหว่าง D32 กับ G (ไม่ได้ต่อ = ใช้ 25 °C)
  *   ปุ่มเขียว: ขั้วหนึ่ง -> S ของ D15, อีกขั้ว -> G
+ *   ปุ่มแดง:  ขั้วหนึ่ง -> S ของ D4,  อีกขั้ว -> G   (ยังไม่ได้ต่อก็ใช้ได้: ใช้ปุ่มเขียวกดค้างแทน)
  *   LCD: SDA -> D21, SCL -> D22, VCC -> VIN, GND -> G
  * ไลบรารี: "LiquidCrystal I2C" (by Frank de Brabander)
  */
@@ -53,7 +62,8 @@
 LiquidCrystal_I2C lcd(0x27, 20, 4);   // ถ้าจอไม่ขึ้นตัวหนังสือ ลองเปลี่ยน 0x27 เป็น 0x3F
 const int PIN_TDS    = 34;            // ขา A ของบอร์ด TDS
 const int PIN_TEMP   = 32;            // NTC (ถ้าไม่ได้ต่อ ใช้ 25 °C)
-const int PIN_BUTTON = 15;
+const int PIN_BUTTON = 15;            // ปุ่มเขียว
+const int PIN_RED    = 4;             // ปุ่มแดง
 
 // ---------- ค่าตั้ง ----------
 const int   SAMPLES     = 256;        // อ่านกี่ครั้งต่อ 1 รอบ
@@ -122,8 +132,9 @@ unsigned long measureStart = 0;
 String resultText = "GREEN = measure";
 String lcdCache[4];
 
-volatile bool edgeFlag = false;
-void IRAM_ATTR onButton() { edgeFlag = true; }
+volatile bool edgeGreen = false, edgeRed = false;   // จำว่ามีการกด (กดเร็วแค่ไหนก็ไม่หลุด)
+void IRAM_ATTR onGreen() { edgeGreen = true; }
+void IRAM_ATTR onRed()   { edgeRed = true; }
 
 void lcdLine(int row, String s) {
   while (s.length() < 20) s += ' ';
@@ -297,7 +308,7 @@ void finishStd() {
       showMessage("K out of range!", "K = " + String(pendingK, 3), "Check solution", "and wiring", 5000);
       return;
     }
-    Serial.println("กดปุ่มเขียว 1 ครั้ง (หรือพิมพ์ y) = บันทึก   |   กดค้าง (หรือพิมพ์ n) = ยกเลิก");
+    Serial.println("กดปุ่มเขียว 1 ครั้ง (หรือพิมพ์ y) = บันทึก   |   ปุ่มแดง (หรือพิมพ์ n) = ยกเลิก");
     mode = M_CAL_DONE;
   } else {
     float err = (stdMean - stdRef) / stdRef * 100.0;
@@ -335,30 +346,37 @@ void resetCal() {
 // ---------- ปุ่ม: แยกกด 1 ครั้ง / กดค้าง ----------
 enum BtnEvent { BTN_NONE, BTN_SHORT, BTN_LONG };
 
-BtnEvent pollButton() {
-  static bool down = false, longSent = false;
-  static unsigned long downMs = 0, lastEventMs = 0;
-  bool isDown = digitalRead(PIN_BUTTON) == LOW;
+struct Button {
+  int pin;
+  volatile bool *edge;
+  bool down, longSent;
+  unsigned long downMs, lastEventMs;
+};
+Button green = {PIN_BUTTON, &edgeGreen, false, false, 0, 0};
+Button red   = {PIN_RED,    &edgeRed,   false, false, 0, 0};
+
+BtnEvent pollButton(Button &b) {
+  bool isDown = digitalRead(b.pin) == LOW;
   unsigned long now = millis();
-  if (!down && (isDown || edgeFlag)) {
-    edgeFlag = false;
-    if (now - lastEventMs < 300) return BTN_NONE;     // กันปุ่มเด้ง
-    down = true;
-    longSent = false;
-    downMs = now;
+  if (!b.down && (isDown || *b.edge)) {
+    *b.edge = false;
+    if (now - b.lastEventMs < 300) return BTN_NONE;   // กันปุ่มเด้ง
+    b.down = true;
+    b.longSent = false;
+    b.downMs = now;
   }
-  if (!down) return BTN_NONE;
+  if (!b.down) return BTN_NONE;
   if (isDown) {
-    if (!longSent && now - downMs >= LONG_MS) {
-      longSent = true;
-      lastEventMs = now;
+    if (!b.longSent && now - b.downMs >= LONG_MS) {
+      b.longSent = true;
+      b.lastEventMs = now;
       return BTN_LONG;
     }
     return BTN_NONE;
   }
-  down = false;
-  lastEventMs = now;
-  return longSent ? BTN_NONE : BTN_SHORT;
+  b.down = false;
+  b.lastEventMs = now;
+  return b.longSent ? BTN_NONE : BTN_SHORT;
 }
 
 void handleButton(BtnEvent ev) {
@@ -400,6 +418,38 @@ void handleButton(BtnEvent ev) {
   }
 }
 
+// ปุ่มแดง = หยุด / ยกเลิก / ย้อนกลับ
+void handleRed() {
+  switch (mode) {
+    case M_LIVE:
+      if (measuring) {
+        measuring = false;
+        resultText = "Stopped";
+        Serial.println("หยุดวัด");
+      } else {
+        resultText = "GREEN = measure";   // ล้างผลที่ค้างไว้
+      }
+      break;
+    case M_PICK:
+      mode = M_MENU;
+      menuPos = stdIsCal ? 0 : 1;
+      break;
+    case M_STD:
+      mode = M_LIVE;
+      Serial.println("ยกเลิก");
+      break;
+    case M_CAL_DONE:
+      mode = M_LIVE;
+      Serial.println("ยกเลิก ไม่บันทึก");
+      break;
+    case M_MENU:
+    case M_CHECK_DONE:
+    case M_MESSAGE:
+      mode = M_LIVE;
+      break;
+  }
+}
+
 // ---------- Serial (ไม่จำเป็นต้องใช้) ----------
 void handleSerial() {
   if (!Serial.available()) return;
@@ -433,7 +483,7 @@ void drawLcd() {
       else if (overState)  lcdLine(2, "Over range");
       else if (lastStable) lcdLine(2, "Stable");
       else                 lcdLine(2, "Settling...");
-      lcdLine(3, resultText);
+      lcdLine(3, measuring ? String("RED = stop") : resultText);
       break;
     case M_MENU:
       for (int i = 0; i < 4; i++) lcdLine(i, String(i == menuPos ? "> " : "  ") + MENU_ITEMS[i]);
@@ -449,13 +499,13 @@ void drawLcd() {
       else if (overState)  lcdLine(2, "Over range");
       else if (stdN > 0)   lcdLine(2, "Averaging " + String((stdN + 4) / 5) + "/5s");
       else                 lcdLine(2, "Settling...");
-      lcdLine(3, "Hold GREEN = cancel");
+      lcdLine(3, "RED = cancel");
       break;
     case M_CAL_DONE:
       lcdLine(0, "Read : " + String(stdMean, 1) + " ppm");
       lcdLine(1, "Std  : " + String(stdRef, 0) + " ppm");
       lcdLine(2, "New K: " + String(pendingK, 4));
-      lcdLine(3, "GREEN=save hold=no");
+      lcdLine(3, "GREEN=save  RED=no");
       break;
     case M_CHECK_DONE: {
       float err = (stdMean - stdRef) / stdRef * 100.0;
@@ -463,7 +513,7 @@ void drawLcd() {
       lcdLine(0, "Read : " + String(stdMean, 1) + " ppm");
       lcdLine(1, "Std  : " + String(stdRef, 0) + " ppm");
       lcdLine(2, "Error: " + String(err >= 0 ? "+" : "") + String(err, 1) + "% " + grade);
-      lcdLine(3, "GREEN = back");
+      lcdLine(3, "GREEN/RED = back");
       break;
     }
     case M_MESSAGE:
@@ -516,7 +566,9 @@ void setup() {
   Serial.begin(115200);
   Serial.setTimeout(50);
   pinMode(PIN_BUTTON, INPUT_PULLUP);
-  attachInterrupt(digitalPinToInterrupt(PIN_BUTTON), onButton, FALLING);
+  pinMode(PIN_RED, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(PIN_BUTTON), onGreen, FALLING);
+  attachInterrupt(digitalPinToInterrupt(PIN_RED), onRed, FALLING);
   analogReadResolution(12);
   analogRead(PIN_TDS);                // เปิดใช้ขาอนาล็อกก่อนตั้งช่วงวัด
   analogRead(PIN_TEMP);
@@ -537,6 +589,7 @@ void setup() {
 #endif
   printCalInfo();
   Serial.println("ปุ่มเขียว: กด 1 ครั้ง = วัด | กดค้าง = เมนู (Calibrate / Check / Reset)");
+  Serial.println("ปุ่มแดง: หยุดวัด / ยกเลิก / ย้อนกลับ");
   if (calRef > 0) showMessage("TDS meter (ppm)", "Calibrated K=" + String(tdsK, 3),
                               "Std " + String(calRef, 0) + " ppm", "Hold GREEN = menu", 3000);
   else            showMessage("TDS meter (ppm)", "Not calibrated (raw)",
@@ -547,10 +600,14 @@ void setup() {
 void loop() {
   static unsigned long nextCycle = 0, nextPrint = 0;
 
-  BtnEvent ev = pollButton();
+  BtnEvent ev = pollButton(green);
   if (ev != BTN_NONE) {
     handleButton(ev);
     drawLcd();                        // ตอบสนองปุ่มทันที
+  }
+  if (pollButton(red) != BTN_NONE) {  // ปุ่มแดง กดสั้นหรือค้างก็ได้
+    handleRed();
+    drawLcd();
   }
   handleSerial();
   if ((long)(millis() - nextCycle) < 0) return;

@@ -8,6 +8,7 @@ const int PIN_TDS    = 34;  // TDS: ขา A
 const int PIN_PH     = 35;  // pH: ขา Po ผ่านตัวแบ่งแรงดัน 4.7k/4.7k
 const int PIN_TEMP   = 32;  // NTC 10k + ตัวต้านทาน 4.7k ไป 3V3
 const int PIN_BUTTON = 15;  // ปุ่มเขียว (อีกขาต่อ GND)
+const int PIN_BUTTON_RED = 4;  // ปุ่มแดง = ยกเลิกการวัด (อีกขาต่อ GND)
 const int PIN_SDA    = 21;
 const int PIN_SCL    = 22;
 
