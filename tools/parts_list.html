@@ -67,6 +67,14 @@
   <tr><td class="c">17</td><td>เกลือแกง</td><td>ทำน้ำมาตรฐาน TDS ประมาณ 500 ppm (เกลือ 0.5 กรัม ต่อน้ำกลั่น 1 ลิตร)</td></tr>
 </table>
 
+<h3>1.4 อุปกรณ์เสริม: วัด TDS ละเอียด ±2% (ไม่บังคับ)</h3>
+<table>
+  <tr><th class="c">#</th><th>อุปกรณ์</th><th>รุ่น / คุณสมบัติ</th><th class="c">จำนวน</th><th>ใช้ทำอะไร</th></tr>
+  <tr><td class="c">18</td><td>โมดูล ADS1115</td><td>ADC 16 บิต (GY-ADS1115)</td><td class="c">1</td><td>วัด TDS ได้ตั้งแต่ 0 ppm (ใช้กับ tds_fine_ppm)</td></tr>
+  <tr><td class="c">19</td><td>น้ำยามาตรฐาน EC</td><td>1413 µS/cm (KCl) ±1%</td><td class="c">1 ขวด</td><td>ผสมเป็นน้ำยา 92–707 ppm</td></tr>
+  <tr><td class="c">20</td><td>หลอดฉีดยา 20 mL</td><td>พร้อมแก้วสะอาด 8 ใบ</td><td class="c">2</td><td>ตวงผสมน้ำยา 1:1 ให้เท่ากันพอดี</td></tr>
+</table>
+
 <h2>2. ช่องที่ใช้บน ESP32</h2>
 <p>เสียบสายสัญญาณที่ช่อง <b>S</b> ของบอร์ดขยายเท่านั้น ห้ามใช้แถว V · ไฟใช้ขา <b>3V3</b> / <b>VIN</b> · กราวด์ใช้ขา <b>G</b> ช่องไหนก็ได้</p>
 <table>
@@ -77,6 +85,7 @@
   <tr><td>D34</td><td>TDS (ขา A ผ่าน 4.7 kΩ + ตัวกรอง)</td><td rowspan="3">ขาอนาล็อกกลุ่ม ADC1 อ่านค่าได้แม้เปิด WiFi</td></tr>
   <tr><td>D35</td><td>pH (ขา Po ผ่านตัวแบ่งแรงดัน + ตัวกรอง)</td></tr>
   <tr><td>D32</td><td>หัววัดอุณหภูมิ NTC</td></tr>
+  <tr><td>D18 / D19</td><td>ADS1115 SDA / SCL (ไม่บังคับ)</td><td>I2C ชุดที่ 2 แยกจากจอ</td></tr>
   <tr><td>3V3</td><td>ราง + ซ้ายของเบรดบอร์ด</td><td>เลี้ยงตัวต้านทานของ NTC</td></tr>
   <tr><td>VIN (5V)</td><td>ราง + ขวาของเบรดบอร์ด · จอ LCD</td><td>เลี้ยงบอร์ด TDS, โมดูล pH, จอ</td></tr>
   <tr><td>G</td><td>ราง − ทั้งสองข้าง · ปุ่ม · จอ</td><td>กราวด์ร่วมกันทั้งหมด</td></tr>
@@ -180,10 +189,19 @@
   <tr><th>ไฟล์</th><th>ใช้ทำอะไร</th></tr>
   <tr><td>firmware/water_quality_meter</td><td>โปรแกรมหลัก: วัดค่า แสดงบนจอ ส่งผลไปหน้าเว็บ (WiFi “WaterMeter” · เปิด 192.168.4.1)</td></tr>
   <tr><td>firmware/test_all</td><td>ทดสอบทีละอย่าง: จอ+ปุ่ม → อุณหภูมิ → pH → TDS</td></tr>
-  <tr><td>firmware/tds_fine_ppm</td><td>ทดสอบ TDS แบบละเอียด แสดงเป็น ppm</td></tr>
+  <tr><td>firmware/tds_fine_ppm</td><td>วัด TDS ละเอียด ±2% ช่วง 0–1000 ppm คาลิเบรตหลายจุด (ใช้ ADS1115 ถ้ามี ไม่มีก็ทำงานได้)</td></tr>
   <tr><td>firmware/lcd_test</td><td>ทดสอบจอ LCD</td></tr>
 </table>
 <p class="sub">เปิดไฟล์ด้วย Arduino IDE (File → Open) จากโฟลเดอร์โปรเจกต์ ห้ามก๊อปโค้ดไปวางในสเก็ตช์ใหม่ · ไลบรารีที่ต้องติดตั้ง: LiquidCrystal I2C (by Frank de Brabander)</p>
+
+<h2 class="page">6. ต่อ ADS1115 เพิ่ม (วัด TDS ละเอียด ±2%)</h2>
+<div class="fig"><img src="../docs/wiring-ads1115.png" alt="การต่อ ADS1115" style="max-height: 175mm"><div class="cap">ภาพที่ 3 ต่อโมดูล ADS1115 เพิ่ม 6 เส้น ของเดิมไม่ต้องรื้อ (ใช้กับ firmware/tds_fine_ppm)</div></div>
+<table>
+  <tr><th>ขั้นตอน</th><th>ทำอะไร</th></tr>
+  <tr><td>1. ตั้งศูนย์</td><td>เช็ดหัววัดให้แห้ง ถือไว้ในอากาศ → กดปุ่มเขียวค้าง → Zero (in air) → รอ 10 วินาที</td></tr>
+  <tr><td>2. คาลิเบรต 4 จุด</td><td>Calibrate ทีละน้ำยา จากจางไปเข้ม: 92 → 182 → 359 → 707 ppm (ล้างหัววัดด้วยน้ำกลั่นก่อนทุกครั้ง)</td></tr>
+  <tr><td>3. ตรวจ</td><td>Check กับน้ำยาตรวจ 137, 271, 534 ppm ทุกค่าต้องได้ PASS (ผิดไม่เกิน 2%)</td></tr>
+</table>
 
 </body>
 </html>

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1850" width="1000" height="1850" font-family="Tahoma, 'Noto Sans Thai', Loma, sans-serif"><defs><marker id="aT" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b7480"/></marker><marker id="aO" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e08a1e"/></marker><marker id="aG" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a8b92"/></marker><marker id="aI" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#102a32"/></marker><marker id="aR" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d64545"/></marker></defs><rect width="1000" height="1850" fill="#ffffff"/><text x="500.0" y="46" font-size="28" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">การทำงานของเครื่องวัด TDS</text>
-<text x="500.0" y="76" font-size="15" fill="#587480" text-anchor="middle" xml:space="preserve">โปรแกรม tds_fine_ppm · ทำซ้ำทุก 0.2 วินาที (5 ครั้งต่อวินาที)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 2080" width="1000" height="2080" font-family="Tahoma, 'Noto Sans Thai', Loma, sans-serif"><defs><marker id="aT" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b7480"/></marker><marker id="aO" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e08a1e"/></marker><marker id="aG" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a8b92"/></marker><marker id="aI" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#102a32"/></marker><marker id="aR" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d64545"/></marker></defs><rect width="1000" height="2080" fill="#ffffff"/><text x="500.0" y="46" font-size="28" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">การทำงานของเครื่องวัด TDS (แบบละเอียด ±2%)</text>
+<text x="500.0" y="76" font-size="15" fill="#587480" text-anchor="middle" xml:space="preserve">โปรแกรม tds_fine_ppm · ทำซ้ำทุก 0.2 วินาที (5 ครั้งต่อวินาที) · เน้นช่วง 0–1000 ppm</text>
 <text x="40" y="118" font-size="17" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold">ส่วนที่ 1 · ทางเดินของสัญญาณ (ฮาร์ดแวร์)</text>
 <rect x="40" y="134" width="200" height="100" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
 <text x="140" y="164" font-size="16" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">หัววัด TDS</text>
@@ -17,40 +17,47 @@
 <text x="620" y="213" font-size="14" fill="#587480" text-anchor="middle" xml:space="preserve">ตัดสัญญาณรบกวน</text>
 <polyline points="724,184 756,184" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
 <rect x="760" y="134" width="200" height="100" rx="10" fill="#e3f1f3" stroke="#0b7480" stroke-width="1.5"/>
-<text x="860" y="164" font-size="16" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">ESP32 ขา D34</text>
-<text x="860" y="192" font-size="14" fill="#587480" text-anchor="middle" xml:space="preserve">แปลงแรงดันเป็น</text>
-<text x="860" y="213" font-size="14" fill="#587480" text-anchor="middle" xml:space="preserve">ตัวเลข (ADC)</text>
+<text x="860" y="164" font-size="16" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">ADS1115 ขา A0</text>
+<text x="860" y="192" font-size="14" fill="#587480" text-anchor="middle" xml:space="preserve">แปลงเป็นตัวเลข 16 บิต</text>
+<text x="860" y="213" font-size="14" fill="#587480" text-anchor="middle" xml:space="preserve">ละเอียด 0.008 mV</text>
+<rect x="760" y="250" width="200" height="64" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="860" y="276" font-size="14" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">ไม่มี ADS1115</text>
+<text x="860" y="298" font-size="12.5" fill="#587480" text-anchor="middle" xml:space="preserve">→ ใช้ ESP32 ขา D34 (35+ ppm)</text>
+<polyline points="860,238 860,246" fill="none" stroke="#7a8b92" stroke-width="2" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#aG)"/>
 <rect x="40" y="254" width="200" height="60" rx="10" fill="#fff" stroke="#b9cdd3" stroke-width="1.5"/>
 <text x="140" y="282" font-size="16" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">หัววัดอุณหภูมิ NTC</text>
 <text x="140" y="302" font-size="12" fill="#587480" text-anchor="middle" xml:space="preserve">ความต้านทานเปลี่ยนตามอุณหภูมิ</text>
-<rect x="760" y="254" width="200" height="60" rx="10" fill="#e3f1f3" stroke="#0b7480" stroke-width="1.5"/>
-<text x="860" y="290" font-size="16" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">ESP32 ขา D32</text>
-<polyline points="244,284 756,284" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
-<text x="500" y="278" font-size="13" fill="#587480" text-anchor="middle" xml:space="preserve" font-weight="bold" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">แบ่งแรงดันกับตัวต้านทาน 4.7kΩ</text>
+<rect x="520" y="254" width="200" height="60" rx="10" fill="#e3f1f3" stroke="#0b7480" stroke-width="1.5"/>
+<text x="620" y="290" font-size="16" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">ESP32 ขา D32</text>
+<polyline points="244,284 516,284" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
+<text x="380" y="278" font-size="13" fill="#587480" text-anchor="middle" xml:space="preserve" font-weight="bold" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">แบ่งแรงดันกับ 4.7kΩ</text>
 <text x="500.0" y="346" font-size="15" fill="#102a32" text-anchor="middle" xml:space="preserve">น้ำมีเกลือแร่ละลายมาก → ไฟฟ้าไหลผ่านง่าย → แรงดันที่ขา A สูงขึ้น → ค่า TDS สูง</text>
 <text x="40" y="392" font-size="17" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold">ส่วนที่ 2 · โปรแกรมใน ESP32 (1 รอบ)</text>
 <rect x="95" y="408" width="865" height="112" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
 <circle cx="62" cy="434" r="17" fill="#0b7480"/>
 <text x="62" y="440" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">1</text>
-<text x="115" y="440" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">เลือกช่วงวัดของ ADC ให้เองอัตโนมัติ</text>
-<text x="115" y="466" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">ใช้ช่วงที่ละเอียดที่สุดที่ค่ายังไม่เกิน · เกินช่วง → ขยับขึ้น · ต่ำกว่า 85% ของช่วงล่าง → ขยับลง</text>
-<rect x="115" y="480" width="196" height="28" rx="14" fill="#e3f1f3" stroke="#e3f1f3" stroke-width="1.5"/>
-<text x="129" y="499" font-size="14" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold">0 dB</text>
-<text x="181" y="499" font-size="13" fill="#102a32" text-anchor="start" xml:space="preserve">ถึง 900 mV</text>
-<rect x="323" y="480" width="196" height="28" rx="14" fill="#e3f1f3" stroke="#e3f1f3" stroke-width="1.5"/>
-<text x="337" y="499" font-size="14" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold">2.5 dB</text>
-<text x="389" y="499" font-size="13" fill="#102a32" text-anchor="start" xml:space="preserve">ถึง 1200 mV</text>
-<rect x="531" y="480" width="196" height="28" rx="14" fill="#e3f1f3" stroke="#e3f1f3" stroke-width="1.5"/>
-<text x="545" y="499" font-size="14" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold">6 dB</text>
-<text x="597" y="499" font-size="13" fill="#102a32" text-anchor="start" xml:space="preserve">ถึง 1700 mV</text>
-<rect x="739" y="480" width="196" height="28" rx="14" fill="#e3f1f3" stroke="#e3f1f3" stroke-width="1.5"/>
-<text x="753" y="499" font-size="14" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold">11 dB</text>
-<text x="805" y="499" font-size="13" fill="#102a32" text-anchor="start" xml:space="preserve">ถึง 2300 mV</text>
+<text x="115" y="440" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">เลือกช่วงวัดให้เองอัตโนมัติ (ADS1115 มี 5 ช่วง)</text>
+<text x="115" y="466" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">ใช้ช่วงเล็กที่สุดที่ค่ายังไม่เกิน → น้ำยิ่งจาง ยิ่งละเอียด · ไม่มี ADS1115 → ใช้ ESP32 4 ช่วง (0–11 dB)</text>
+<rect x="115" y="480" width="158" height="28" rx="14" fill="#e3f1f3" stroke="#e3f1f3" stroke-width="1.5"/>
+<text x="127" y="499" font-size="13.5" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold">0.256V</text>
+<text x="187" y="499" font-size="13" fill="#102a32" text-anchor="start" xml:space="preserve">≤ 98 ppm</text>
+<rect x="281" y="480" width="158" height="28" rx="14" fill="#e3f1f3" stroke="#e3f1f3" stroke-width="1.5"/>
+<text x="293" y="499" font-size="13.5" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold">0.512V</text>
+<text x="353" y="499" font-size="13" fill="#102a32" text-anchor="start" xml:space="preserve">≤ 185 ppm</text>
+<rect x="447" y="480" width="158" height="28" rx="14" fill="#e3f1f3" stroke="#e3f1f3" stroke-width="1.5"/>
+<text x="459" y="499" font-size="13.5" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold">1.024V</text>
+<text x="519" y="499" font-size="13" fill="#102a32" text-anchor="start" xml:space="preserve">≤ 355 ppm</text>
+<rect x="613" y="480" width="158" height="28" rx="14" fill="#e3f1f3" stroke="#e3f1f3" stroke-width="1.5"/>
+<text x="625" y="499" font-size="13.5" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold">2.048V</text>
+<text x="685" y="499" font-size="13" fill="#102a32" text-anchor="start" xml:space="preserve">≤ 840 ppm</text>
+<rect x="779" y="480" width="158" height="28" rx="14" fill="#e3f1f3" stroke="#e3f1f3" stroke-width="1.5"/>
+<text x="791" y="499" font-size="13.5" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold">4.096V</text>
+<text x="851" y="499" font-size="13" fill="#102a32" text-anchor="start" xml:space="preserve">1100 ppm</text>
 <polyline points="527.5,522 527.5,547" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
 <rect x="95" y="550" width="865" height="140" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
 <circle cx="62" cy="576" r="17" fill="#0b7480"/>
 <text x="62" y="582" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">2</text>
-<text x="115" y="582" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">อ่านแรงดัน 256 ครั้ง กระจายตลอด 0.1 วินาที</text>
+<text x="115" y="582" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">อ่านแรงดันซ้ำๆ ตลอด 0.1 วินาที</text>
 <text x="115" y="612" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">0.1 วินาที = ไฟบ้าน 50 Hz ครบ 5 รอบพอดี</text>
 <text x="115" y="634" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">สัญญาณรบกวนจากไฟบ้านขึ้นลง</text>
 <text x="115" y="656" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">จึงหักล้างกันเองเมื่อเฉลี่ย</text>
@@ -96,7 +103,7 @@
 <circle cx="934.9" cy="636.0" r="2.6" fill="#0b7480"/>
 <text x="560" y="678" font-size="12" fill="#587480" text-anchor="middle" xml:space="preserve">0</text>
 <text x="940" y="678" font-size="12" fill="#587480" text-anchor="end" xml:space="preserve">0.1 วินาที</text>
-<text x="750.0" y="678" font-size="12" fill="#587480" text-anchor="middle" xml:space="preserve">จุด = ตำแหน่งที่อ่านค่า · เส้นประ = ค่าเฉลี่ย (ค่าจริง)</text>
+<text x="750.0" y="678" font-size="12" fill="#587480" text-anchor="middle" xml:space="preserve">จุด = ที่อ่านค่า · เส้นประ = ค่าเฉลี่ย</text>
 <polyline points="527.5,692 527.5,717" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
 <rect x="95" y="720" width="865" height="150" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
 <circle cx="62" cy="746" r="17" fill="#0b7480"/>
@@ -104,7 +111,7 @@
 <text x="115" y="752" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">ตัดค่าผิดปกติทิ้ง แล้วเฉลี่ยตรงกลาง</text>
 <text x="115" y="782" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">เรียงค่าจากน้อยไปมาก</text>
 <text x="115" y="804" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">ตัดทิ้ง 25% ล่างสุด + 25% บนสุด (ค่ากระโดด)</text>
-<text x="115" y="826" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">เฉลี่ย 128 ค่าตรงกลาง → ได้แรงดัน (mV)</text>
+<text x="115" y="826" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">เฉลี่ยครึ่งตรงกลาง → ได้แรงดัน (mV)</text>
 <rect x="560" y="844.0" width="9" height="12.0" fill="#c5d0d4"/>
 <rect x="572" y="838.0" width="9" height="18.0" fill="#c5d0d4"/>
 <rect x="584" y="832.0" width="9" height="24.0" fill="#c5d0d4"/>
@@ -144,13 +151,13 @@
 <polygon points="527.5,900 687.5,946 527.5,992 367.5,946" fill="#fff6e0" stroke="#e08a1e" stroke-width="1.5"/>
 <text x="527.5" y="952" font-size="16" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">อยู่ในช่วงที่วัดได้?</text>
 <rect x="95" y="906" width="200" height="80" rx="10" fill="#fdecea" stroke="#fdecea" stroke-width="1.5"/>
-<text x="195" y="932" font-size="13" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">ต่ำเกินไป</text>
-<text x="195" y="953" font-size="13" fill="#102a32" text-anchor="middle" xml:space="preserve">(อยู่ในอากาศ / น้ำบริสุทธิ์)</text>
+<text x="195" y="932" font-size="13" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">ต่ำกว่าที่ ESP32 อ่านได้</text>
+<text x="195" y="953" font-size="13" fill="#102a32" text-anchor="middle" xml:space="preserve">(เฉพาะตอนไม่มี ADS1115)</text>
 <text x="195" y="974" font-size="13" fill="#102a32" text-anchor="middle" xml:space="preserve">จอขึ้น  &lt;35 ppm</text>
 <rect x="760" y="906" width="200" height="80" rx="10" fill="#fdecea" stroke="#fdecea" stroke-width="1.5"/>
 <text x="860" y="932" font-size="13" fill="#102a32" text-anchor="middle" xml:space="preserve" font-weight="bold">สูงเกิน 2.3 V</text>
 <text x="860" y="953" font-size="13" fill="#102a32" text-anchor="middle" xml:space="preserve">(เกินที่บอร์ดวัดได้)</text>
-<text x="860" y="974" font-size="13" fill="#102a32" text-anchor="middle" xml:space="preserve">จอขึ้น  &gt;1050 ppm</text>
+<text x="860" y="974" font-size="13" fill="#102a32" text-anchor="middle" xml:space="preserve">จอขึ้น  &gt;1100 ppm</text>
 <polyline points="365.5,946 299,946" fill="none" stroke="#d64545" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aR)"/>
 <text x="327.5" y="938" font-size="13" fill="#d64545" text-anchor="middle" xml:space="preserve" font-weight="bold" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round">ไม่</text>
 <polyline points="689.5,946 756,946" fill="none" stroke="#d64545" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aR)"/>
@@ -160,16 +167,16 @@
 <rect x="95" y="1022" width="865" height="104" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
 <circle cx="62" cy="1048" r="17" fill="#0b7480"/>
 <text x="62" y="1054" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">4</text>
-<text x="115" y="1054" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">ชดเชยอุณหภูมิเป็นค่าที่ 25 °C</text>
-<text x="115" y="1086" font-size="16" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">V25 = V ÷ (1 + 0.02 × (T − 25))</text>
-<text x="115" y="1112" font-size="13" fill="#587480" text-anchor="start" xml:space="preserve">T = อุณหภูมิน้ำจาก NTC (ขา D32) · น้ำอุ่นขึ้น 1 °C นำไฟฟ้าเพิ่มประมาณ 2% · ไม่ได้ต่อ NTC = ใช้ 25 °C</text>
+<text x="115" y="1054" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">หักค่าศูนย์ แล้วชดเชยอุณหภูมิเป็นค่าที่ 25 °C</text>
+<text x="115" y="1086" font-size="16" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">V25 = (mV − zero) ÷ 1000 ÷ (1 + 0.02 × (T − 25))</text>
+<text x="115" y="1112" font-size="13" fill="#587480" text-anchor="start" xml:space="preserve">zero = ค่าที่อ่านได้ตอนหัววัดแห้งในอากาศ (เมนู Zero) · T จาก NTC ขา D32 (ไม่ได้ต่อ = 25 °C) · อุ่นขึ้น 1 °C นำไฟเพิ่ม 2%</text>
 <polyline points="527.5,1128 527.5,1153" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
 <rect x="95" y="1156" width="865" height="104" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
 <circle cx="62" cy="1182" r="17" fill="#0b7480"/>
 <text x="62" y="1188" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">5</text>
-<text x="115" y="1188" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">แปลงเป็น TDS (ppm) ด้วยสูตรของ DFRobot</text>
-<text x="115" y="1220" font-size="16" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">TDS = (133.42·V³ − 255.86·V² + 857.39·V) × 0.5 × K</text>
-<text x="115" y="1246" font-size="13" fill="#587480" text-anchor="start" xml:space="preserve">K = 1 คือค่าดิบ · คาลิเบรตแล้ว K = ค่าน้ำยามาตรฐาน ÷ ค่าที่วัดได้ (เครื่องจำไว้ ไม่หายเมื่อปิดไฟ)</text>
+<text x="115" y="1188" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">แปลงเป็นค่าดิบ (ppm) ด้วยสูตรของ DFRobot</text>
+<text x="115" y="1220" font-size="16" fill="#0b7480" text-anchor="start" xml:space="preserve" font-weight="bold" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">raw = (133.42·V³ − 255.86·V² + 857.39·V) × 0.5</text>
+<text x="115" y="1246" font-size="13" fill="#587480" text-anchor="start" xml:space="preserve">สูตรกลางของบอร์ดรุ่นนี้ แต่บอร์ด/หัววัดแต่ละชุดเพี้ยนไม่เท่ากัน (ผิดได้ 5–15%) จึงต้องแก้ด้วยเส้นคาลิเบรตในข้อ 8</text>
 <polyline points="527.5,1262 527.5,1287" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
 <rect x="95" y="1290" width="865" height="84" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
 <circle cx="62" cy="1316" r="17" fill="#0b7480"/>
@@ -182,36 +189,63 @@
 <text x="62" y="1436" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">7</text>
 <text x="115" y="1436" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">ทำให้ตัวเลขนิ่ง แต่ยังตามทันเมื่อเปลี่ยนน้ำ</text>
 <rect x="115" y="1452" width="402.5" height="64" rx="10" fill="#e3f1f3" stroke="#e3f1f3" stroke-width="1.5"/>
-<text x="129" y="1477" font-size="14" fill="#102a32" text-anchor="start" xml:space="preserve">ต่างจากค่าบนจอเกิน 5% ติดกัน 3 รอบ</text>
+<text x="129" y="1477" font-size="14" fill="#102a32" text-anchor="start" xml:space="preserve">ต่างจากค่าเดิมเกิน 5% ติดกัน 3 รอบ</text>
 <text x="129" y="1499" font-size="14" fill="#102a32" text-anchor="start" xml:space="preserve">→ น้ำเปลี่ยนจริง: กระโดดตามทันที</text>
 <rect x="537.5" y="1452" width="402.5" height="64" rx="10" fill="#e3f1f3" stroke="#e3f1f3" stroke-width="1.5"/>
 <text x="551.5" y="1477" font-size="14" fill="#102a32" text-anchor="start" xml:space="preserve">ต่างไม่มาก</text>
 <text x="551.5" y="1499" font-size="14" fill="#102a32" text-anchor="start" xml:space="preserve">→ ค่อยๆ ตามทีละ 15% (ตัวเลขไม่กะพริบ)</text>
 <polyline points="527.5,1534 527.5,1559" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
-<rect x="95" y="1562" width="865" height="84" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
+<rect x="95" y="1562" width="865" height="220" rx="10" fill="#fff6e0" stroke="#e08a1e" stroke-width="1.5"/>
 <circle cx="62" cy="1588" r="17" fill="#0b7480"/>
 <text x="62" y="1594" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">8</text>
-<text x="115" y="1594" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">เช็กความนิ่ง</text>
-<text x="115" y="1628" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">ค่า 3 วินาทีล่าสุดต่างกันไม่เกิน 2%</text>
-<rect x="425" y="1608" width="96" height="28" rx="14" fill="#e6f5ec" stroke="#e6f5ec" stroke-width="1.5"/>
-<text x="473" y="1627" font-size="14" fill="#1d8a4a" text-anchor="middle" xml:space="preserve" font-weight="bold">Stable</text>
-<text x="535" y="1627" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">ยังไม่ถึง →</text>
-<rect x="625" y="1608" width="120" height="28" rx="14" fill="#fff6e0" stroke="#fff6e0" stroke-width="1.5"/>
-<text x="685" y="1627" font-size="14" fill="#e08a1e" text-anchor="middle" xml:space="preserve" font-weight="bold">Settling...</text>
-<polyline points="527.5,1648 527.5,1673" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
-<rect x="95" y="1676" width="865" height="148" rx="10" fill="#e3f1f3" stroke="#0b7480" stroke-width="1.5"/>
-<circle cx="62" cy="1702" r="17" fill="#0b7480"/>
-<text x="62" y="1708" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">9</text>
-<text x="115" y="1708" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">แสดงผล</text>
-<rect x="120" y="1721" width="200" height="96" rx="8" fill="#1d2b36" stroke="#1d2b36" stroke-width="1.5"/>
-<rect x="125" y="1726" width="190" height="86" rx="4" fill="#2a55c4" stroke="#1b3a8f" stroke-width="1"/>
-<text x="135" y="1747" font-size="14" fill="#ffffff" text-anchor="start" xml:space="preserve" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">TDS(cal)  T:27.0C</text>
-<text x="135" y="1765" font-size="14" fill="#ffffff" text-anchor="start" xml:space="preserve" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">TDS : 150 ppm</text>
-<text x="135" y="1783" font-size="14" fill="#ffffff" text-anchor="start" xml:space="preserve" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">Stable</text>
-<text x="135" y="1801" font-size="14" fill="#ffffff" text-anchor="start" xml:space="preserve" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">Result: 150 ppm</text>
-<rect x="355" y="1726" width="585" height="40" rx="6" fill="#102a32" stroke="#102a32" stroke-width="1.5"/>
-<text x="367" y="1751" font-size="13" fill="#d8f3f6" text-anchor="start" xml:space="preserve" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">TDS: 150 ppm  Stable  T: 27.0C  (A: 400.2 mV, 0dB, K=1.0445)</text>
-<text x="355" y="1790" font-size="13" fill="#587480" text-anchor="start" xml:space="preserve">ซ้าย: จอ LCD · ขวา: Serial Monitor (ส่งทุก 1 วินาที)</text>
-<text x="355" y="1810" font-size="13" fill="#587480" text-anchor="start" xml:space="preserve">กดปุ่มเขียว = รอจนนิ่ง แล้วค้างผลที่แถวล่าง (ดูแผนภาพปุ่ม)</text>
-<polyline points="962,1696 984,1696 984,430 964,430" fill="none" stroke="#7a8b92" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#aG)"/>
-<text x="978" y="1060" font-size="14" fill="#7a8b92" text-anchor="middle" xml:space="preserve" font-weight="bold" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round" transform="rotate(-90 978 1060)">วนซ้ำทุก 0.2 วินาที</text></svg>
+<text x="115" y="1594" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">แก้ด้วยเส้นคาลิเบรต (คาลิเบรตหลายจุด)</text>
+<text x="115" y="1626" font-size="14" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">ลากเส้นโค้งเรียบผ่าน (0,0) และทุกจุดที่คาลิเบรต</text>
+<text x="115" y="1648" font-size="14" fill="#102a32" text-anchor="start" xml:space="preserve">(วิธี PCHIP: ไม่แกว่งเกินจุด ค่ามากขึ้นเสมอเมื่อน้ำเข้มขึ้น)</text>
+<text x="115" y="1670" font-size="14" fill="#102a32" text-anchor="start" xml:space="preserve">จุดแนะนำ: ศูนย์ + 92 / 182 / 359 / 707 ppm</text>
+<text x="115" y="1692" font-size="14" fill="#102a32" text-anchor="start" xml:space="preserve">แก้ความเพี้ยนของบอร์ดได้ทั้งช่วง 0–1000 ppm</text>
+<text x="115" y="1714" font-size="14" fill="#102a32" text-anchor="start" xml:space="preserve">เกินจุดสุดท้าย = ต่อเส้นตามความชันช่วงปลาย</text>
+<text x="115" y="1736" font-size="14" fill="#102a32" text-anchor="start" xml:space="preserve">ไม่มีจุดคาลิเบรต = ใช้ค่าดิบ (จอขึ้น TDS raw)</text>
+<line x1="600" y1="1758" x2="930" y2="1758" stroke="#7a8b92" stroke-width="1.5"/>
+<line x1="600" y1="1758" x2="600" y2="1598" stroke="#7a8b92" stroke-width="1.5"/>
+<text x="930" y="1774" font-size="12" fill="#587480" text-anchor="end" xml:space="preserve">ค่าดิบ</text>
+<text x="606" y="1602" font-size="12" fill="#587480" text-anchor="start" xml:space="preserve">ค่าจริง (ppm)</text>
+<line x1="600.0" y1="1758.0" x2="922.0" y2="1601.9" stroke="#b9cdd3" stroke-width="2" stroke-dasharray="6 5"/>
+<polyline points="600.0,1758.0 603.5,1756.5 607.0,1755.0 610.5,1753.5 614.0,1752.0 617.4,1750.5 620.9,1749.0 624.4,1747.5 627.9,1746.0 631.4,1744.5 634.9,1743.0 638.4,1741.5 641.9,1740.0 645.1,1738.6 648.3,1737.1 651.5,1735.7 654.7,1734.2 658.0,1732.7 661.2,1731.3 664.4,1729.8 667.6,1728.3 670.8,1726.9 674.0,1725.4 677.3,1724.0 680.5,1722.5 687.0,1719.6 693.6,1716.7 700.1,1713.9 706.6,1711.0 713.2,1708.1 719.7,1705.2 726.3,1702.3 732.8,1699.5 739.3,1696.6 745.9,1693.7 752.4,1690.8 759.0,1688.0 771.2,1682.3 783.4,1676.6 795.7,1671.0 807.9,1665.3 820.2,1659.7 832.4,1654.0 844.6,1648.3 856.9,1642.7 869.1,1637.0 881.4,1631.4 893.6,1625.7 905.9,1620.0 922.0,1612.8" fill="none" stroke="#e08a1e" stroke-width="3"/>
+<circle cx="600.0" cy="1758.0" r="5" fill="#e08a1e" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="641.9" cy="1740.0" r="5" fill="#e08a1e" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="680.5" cy="1722.5" r="5" fill="#e08a1e" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="759.0" cy="1688.0" r="5" fill="#e08a1e" stroke="#ffffff" stroke-width="1.5"/>
+<circle cx="905.9" cy="1620.0" r="5" fill="#e08a1e" stroke="#ffffff" stroke-width="1.5"/>
+<text x="637.8536585365854" y="1731.0487804878048" font-size="11.5" fill="#102a32" text-anchor="end" xml:space="preserve" font-weight="bold">92</text>
+<text x="676.4878048780488" y="1713.4878048780488" font-size="11.5" fill="#102a32" text-anchor="end" xml:space="preserve" font-weight="bold">182</text>
+<text x="754.9634146341464" y="1678.9512195121952" font-size="11.5" fill="#102a32" text-anchor="end" xml:space="preserve" font-weight="bold">359</text>
+<text x="901.8536585365854" y="1611.0487804878048" font-size="11.5" fill="#102a32" text-anchor="end" xml:space="preserve" font-weight="bold">707</text>
+<text x="926" y="1595.9024390243903" font-size="11" fill="#587480" text-anchor="end" xml:space="preserve">เส้นประ = ไม่แก้</text>
+<polyline points="527.5,1784 527.5,1809" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
+<rect x="95" y="1812" width="865" height="84" rx="10" fill="#ffffff" stroke="#b9cdd3" stroke-width="1.5"/>
+<circle cx="62" cy="1838" r="17" fill="#0b7480"/>
+<text x="62" y="1844" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">9</text>
+<text x="115" y="1844" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">เช็กความนิ่ง</text>
+<text x="115" y="1878" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">ค่า 3 วินาทีล่าสุดต่างกันไม่เกิน 1% (น้ำจาง: ไม่เกิน 0.3 ppm)</text>
+<rect x="615" y="1858" width="96" height="28" rx="14" fill="#e6f5ec" stroke="#e6f5ec" stroke-width="1.5"/>
+<text x="663" y="1877" font-size="14" fill="#1d8a4a" text-anchor="middle" xml:space="preserve" font-weight="bold">Stable</text>
+<text x="721" y="1877" font-size="14" fill="#587480" text-anchor="start" xml:space="preserve">ยังไม่ถึง →</text>
+<rect x="807" y="1858" width="120" height="28" rx="14" fill="#fff6e0" stroke="#fff6e0" stroke-width="1.5"/>
+<text x="867" y="1877" font-size="14" fill="#e08a1e" text-anchor="middle" xml:space="preserve" font-weight="bold">Settling...</text>
+<polyline points="527.5,1898 527.5,1923" fill="none" stroke="#102a32" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#aI)"/>
+<rect x="95" y="1926" width="865" height="148" rx="10" fill="#e3f1f3" stroke="#0b7480" stroke-width="1.5"/>
+<circle cx="62" cy="1952" r="17" fill="#0b7480"/>
+<text x="62" y="1958" font-size="16" fill="#ffffff" text-anchor="middle" xml:space="preserve" font-weight="bold">10</text>
+<text x="115" y="1958" font-size="17" fill="#102a32" text-anchor="start" xml:space="preserve" font-weight="bold">แสดงผล (ต่ำกว่า 100 ppm แสดงทศนิยม 1 ตำแหน่ง)</text>
+<rect x="120" y="1971" width="200" height="96" rx="8" fill="#1d2b36" stroke="#1d2b36" stroke-width="1.5"/>
+<rect x="125" y="1976" width="190" height="86" rx="4" fill="#2a55c4" stroke="#1b3a8f" stroke-width="1"/>
+<text x="135" y="1997" font-size="14" fill="#ffffff" text-anchor="start" xml:space="preserve" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">TDS cal4  T:27.0C</text>
+<text x="135" y="2015" font-size="14" fill="#ffffff" text-anchor="start" xml:space="preserve" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">TDS : 48.3 ppm</text>
+<text x="135" y="2033" font-size="14" fill="#ffffff" text-anchor="start" xml:space="preserve" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">Stable</text>
+<text x="135" y="2051" font-size="14" fill="#ffffff" text-anchor="start" xml:space="preserve" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">Result: 48.3 ppm</text>
+<rect x="355" y="1976" width="585" height="40" rx="6" fill="#102a32" stroke="#102a32" stroke-width="1.5"/>
+<text x="367" y="2001" font-size="13" fill="#d8f3f6" text-anchor="start" xml:space="preserve" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace">TDS: 48.3 ppm  Stable  T: 27.0C  (A: 97.81 mV, 0.256V, ดิบ 50.95)</text>
+<text x="355" y="2040" font-size="13" fill="#587480" text-anchor="start" xml:space="preserve">ซ้าย: จอ LCD (cal4 = คาลิเบรตแล้ว 4 จุด) · ขวา: Serial Monitor (ทุก 1 วินาที)</text>
+<text x="355" y="2060" font-size="13" fill="#587480" text-anchor="start" xml:space="preserve">กดปุ่มเขียว = รอจนนิ่ง แล้วค้างผลที่แถวล่าง (ดูแผนภาพปุ่ม)</text>
+<polyline points="962,1946 984,1946 984,430 964,430" fill="none" stroke="#7a8b92" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="7 6" marker-end="url(#aG)"/>
+<text x="978" y="1180" font-size="14" fill="#7a8b92" text-anchor="middle" xml:space="preserve" font-weight="bold" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round" transform="rotate(-90 978 1180)">วนซ้ำทุก 0.2 วินาที</text></svg>
