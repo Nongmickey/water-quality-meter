@@ -62,7 +62,7 @@
 <h3>1.3 อุปกรณ์ปรับเทียบ (คาลิเบรต)</h3>
 <table>
   <tr><th class="c">#</th><th>อุปกรณ์</th><th>ใช้ทำอะไร</th></tr>
-  <tr><td class="c">15</td><td>ผงบัฟเฟอร์ pH 6.86 และ pH 4.00</td><td>ปรับเทียบหัววัด pH 2 จุด</td></tr>
+  <tr><td class="c">15</td><td>ผงบัฟเฟอร์ pH 6.86, 4.00 และ 9.18</td><td>ปรับเทียบหัววัด pH 3 จุด (กลาง / กรด / ด่าง) จากเมนูปุ่มเขียวค้าง</td></tr>
   <tr><td class="c">16</td><td>น้ำกลั่น</td><td>ล้างหัววัดก่อน-หลังวัด และผสมน้ำยามาตรฐาน</td></tr>
   <tr><td class="c">17</td><td>เกลือแกง</td><td>ทำน้ำมาตรฐาน TDS ประมาณ 500 ppm (เกลือ 0.5 กรัม ต่อน้ำกลั่น 1 ลิตร)</td></tr>
 </table>
@@ -70,7 +70,7 @@
 <h3>1.4 อุปกรณ์เสริม: วัด TDS ละเอียด ±2% (ไม่บังคับ)</h3>
 <table>
   <tr><th class="c">#</th><th>อุปกรณ์</th><th>รุ่น / คุณสมบัติ</th><th class="c">จำนวน</th><th>ใช้ทำอะไร</th></tr>
-  <tr><td class="c">18</td><td>โมดูล ADS1115</td><td>ADC 16 บิต (GY-ADS1115)</td><td class="c">1</td><td>วัด TDS ได้ตั้งแต่ 0 ppm (ใช้กับ tds_fine_ppm)</td></tr>
+  <tr><td class="c">18</td><td>โมดูล ADS1115</td><td>ADC 16 บิต (GY-ADS1115)</td><td class="c">1</td><td>วัด TDS ได้ตั้งแต่ 0 ppm (โปรแกรมหลักและ tds_fine_ppm)</td></tr>
   <tr><td class="c">19</td><td>น้ำยามาตรฐาน EC</td><td>1413 µS/cm (KCl) ±1%</td><td class="c">1 ขวด</td><td>ผสมเป็นน้ำยา 92–707 ppm</td></tr>
   <tr><td class="c">20</td><td>หลอดฉีดยา 20 mL</td><td>พร้อมแก้วสะอาด 8 ใบ</td><td class="c">2</td><td>ตวงผสมน้ำยา 1:1 ให้เท่ากันพอดี</td></tr>
 </table>
@@ -187,7 +187,7 @@
 <h3>โปรแกรมที่ใช้</h3>
 <table>
   <tr><th>ไฟล์</th><th>ใช้ทำอะไร</th></tr>
-  <tr><td>firmware/water_quality_meter</td><td>โปรแกรมหลัก: วัดค่า แสดงบนจอ ส่งผลไปหน้าเว็บ (WiFi “WaterMeter” · เปิด 192.168.4.1)</td></tr>
+  <tr><td>firmware/water_quality_meter</td><td>โปรแกรมหลัก: วัดค่า แสดงบนจอ ส่งผลไปหน้าเว็บ (WiFi “WaterMeter” · เปิด 192.168.4.1) ใช้ค่ามาตรฐานได้ทันที · กดปุ่มเขียวค้าง = เมนูคาลิเบรต pH 3 จุด / TDS หลายจุด</td></tr>
   <tr><td>firmware/test_all</td><td>ทดสอบทีละอย่าง: จอ+ปุ่ม → อุณหภูมิ → pH → TDS</td></tr>
   <tr><td>firmware/tds_fine_ppm</td><td>วัด TDS ละเอียด ±2% ช่วง 0–1000 ppm คาลิเบรตหลายจุด (ใช้ ADS1115 ถ้ามี ไม่มีก็ทำงานได้)</td></tr>
   <tr><td>firmware/lcd_test</td><td>ทดสอบจอ LCD</td></tr>
@@ -195,12 +195,12 @@
 <p class="sub">เปิดไฟล์ด้วย Arduino IDE (File → Open) จากโฟลเดอร์โปรเจกต์ ห้ามก๊อปโค้ดไปวางในสเก็ตช์ใหม่ · ไลบรารีที่ต้องติดตั้ง: LiquidCrystal I2C (by Frank de Brabander)</p>
 
 <h2 class="page">6. ต่อ ADS1115 เพิ่ม (วัด TDS ละเอียด ±2%)</h2>
-<div class="fig"><img src="../docs/wiring-ads1115.png" alt="การต่อ ADS1115" style="max-height: 175mm"><div class="cap">ภาพที่ 3 ต่อโมดูล ADS1115 เพิ่ม 6 เส้น ของเดิมไม่ต้องรื้อ (ใช้กับ firmware/tds_fine_ppm)</div></div>
+<div class="fig"><img src="../docs/wiring-ads1115.png" alt="การต่อ ADS1115" style="max-height: 175mm"><div class="cap">ภาพที่ 3 ต่อโมดูล ADS1115 เพิ่ม 6 เส้น ของเดิมไม่ต้องรื้อ (ใช้ได้ทั้งโปรแกรมหลักและ firmware/tds_fine_ppm)</div></div>
 <table>
   <tr><th>ขั้นตอน</th><th>ทำอะไร</th></tr>
-  <tr><td>1. ตั้งศูนย์</td><td>เช็ดหัววัดให้แห้ง ถือไว้ในอากาศ → กดปุ่มเขียวค้าง → Zero (in air) → รอ 10 วินาที</td></tr>
-  <tr><td>2. คาลิเบรต 4 จุด</td><td>Calibrate ทีละน้ำยา จากจางไปเข้ม: 92 → 182 → 359 → 707 ppm (ล้างหัววัดด้วยน้ำกลั่นก่อนทุกครั้ง)</td></tr>
-  <tr><td>3. ตรวจ</td><td>Check กับน้ำยาตรวจ 137, 271, 534 ppm ทุกค่าต้องได้ PASS (ผิดไม่เกิน 2%)</td></tr>
+  <tr><td>1. ตั้งศูนย์</td><td>เช็ดหัววัดให้แห้ง ถือไว้ในอากาศ → กดปุ่มเขียวค้าง → (TDS) Zero (in air) → รอ 10 วินาที</td></tr>
+  <tr><td>2. คาลิเบรต 4 จุด</td><td>(TDS) Calibrate ทีละน้ำยา จากจางไปเข้ม: 92 → 182 → 359 → 707 ppm (ล้างหัววัดด้วยน้ำกลั่นก่อนทุกครั้ง)</td></tr>
+  <tr><td>3. ตรวจ</td><td>(TDS) Check กับน้ำยาตรวจ 137, 271, 534 ppm ทุกค่าต้องได้ PASS (ผิดไม่เกิน 2%)</td></tr>
 </table>
 
 </body>

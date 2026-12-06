@@ -189,7 +189,7 @@ a { color: var(--accent); }
 }
 .slip-head .meta { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; }
 .sample-no { font-family: var(--font-num); font-size: 13px; color: var(--muted); text-align: right; }
-.tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--warn-soft); color: var(--warn); }
+.tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--warn-soft); color: var(--warn); text-transform: none; letter-spacing: 0; }
 .slip section { padding: 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
 .slip section:last-child { border-bottom: 0; }
 .warnbox { background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 8px 12px; font-size: 13.5px; }
@@ -358,7 +358,7 @@ textarea { width: 100%; min-height: 120px; font: 12px/1.4 var(--font-num); backg
       </div>
       <div class="row">
         <div class="field"><label for="d-ph">pH</label><input id="d-ph" type="number" step="0.01" min="0" max="14" value="7.62"><span class="check"><input type="checkbox" id="d-ph-off">ไม่ได้วัด</span></div>
-        <div class="field"><label for="d-tds">TDS (ppm)</label><input id="d-tds" type="number" step="1" min="0" max="2000" value="184"><span class="check"><input type="checkbox" id="d-tds-off">ไม่ได้วัด</span></div>
+        <div class="field"><label for="d-tds">TDS (ppm)</label><input id="d-tds" type="number" step="0.1" min="0" max="2000" value="184"><span class="check"><input type="checkbox" id="d-tds-off">ไม่ได้วัด</span></div>
         <div class="field"><label for="d-temp">อุณหภูมิ (°C)</label><input id="d-temp" type="number" step="0.1" min="0" max="60" value="29.4"><span class="check"><input type="checkbox" id="d-temp-off">ไม่ได้วัด</span></div>
       </div>
       <div id="dev-row" class="dev-row">
@@ -482,8 +482,10 @@ function erfc(x) { // Abramowitz & Stegun 7.1.26
 function logPdf(x, m, s) { const z = (x - m) / s; return -0.5 * z * z - Math.log(s) - 0.9189385; }
 function logSurvival(x, m, s) { return Math.log(Math.max(1e-300, 0.5 * erfc((x - m) / (s * Math.SQRT2)))); }
 function logCdf(x, m, s) { return Math.log(Math.max(1e-300, 0.5 * erfc(-(x - m) / (s * Math.SQRT2)))); }
-// ESP32 อ่าน TDS ต่ำกว่าประมาณ 60 ppm ไม่ได้ (เครื่องส่งมาเป็น 0) จึงถือว่า "ต่ำกว่า 60"
-const tdsMin = () => MODEL.tds_min || 60;
+// ค่า TDS ต่ำสุดที่เครื่องวัดได้ (เครื่องบอกมาเอง): ต่อ ADS1115 = 0 (วัดได้ตั้งแต่ 0 ppm)
+// ใช้ ADC ของ ESP32 อย่างเดียว = 35 (ต่ำกว่านี้เครื่องส่งมาเป็น 0 จึงแสดงเป็น "<35")
+let deviceTdsMin = (() => { try { const v = parseFloat(localStorage.getItem("wqm-tds-min")); return isFinite(v) ? v : null; } catch (e) { return null; } })();
+const tdsMin = () => (deviceTdsMin !== null ? deviceTdsMin : (MODEL.tds_min || 35));
 const tdsUnder = v => has(v) && v < tdsMin();
 const has = v => typeof v === "number" && isFinite(v);
 
@@ -649,7 +651,7 @@ function analyze(v) {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const f = (v, d) => (has(v) ? v.toFixed(d) : "-");
-const fTds = v => (tdsUnder(v) ? "<" + tdsMin() : f(v, 0));
+const fTds = v => (tdsUnder(v) ? "<" + tdsMin() : f(v, has(v) && v < 99.95 ? 1 : 0));   // ต่ำกว่า 100 ทศนิยม 1 ตำแหน่ง
 const ST_TEXT = { good: "เหมาะ", warn: "ใช้ได้บางส่วน", bad: "ไม่เหมาะ", none: "ไม่ทราบ" };
 
 function fmtTime(ms) {
@@ -670,6 +672,14 @@ function timeNote(rec) {
   return "";
 }
 
+// ป้ายบอกว่าผลนี้ใช้ค่ามาตรฐาน (ยังไม่คาลิเบรต) หรือค่าดิบ
+function calTag(rec) {
+  if (rec.cal !== false) return "";
+  if (rec.rawMode || rec.calPh === undefined) return ` <span class="tag">ค่าดิบ · ยังไม่คาลิเบรต</span>`;
+  const which = [rec.calPh ? "" : "pH", rec.calTds ? "" : "TDS"].filter(Boolean).join(" ");
+  return ` <span class="tag">ค่ามาตรฐาน · ยังไม่คาลิเบรต ${which}</span>`;
+}
+
 function scaleHtml(kind, value) {
   if (kind === "ph") {
     const pos = has(value) ? (value / 14) * 100 : null;
@@ -684,7 +694,7 @@ function scaleHtml(kind, value) {
   return `<div class="scale" aria-hidden="true"><div class="bar tds-bar"></div>
     <div class="ok" style="left:0;width:${lp(500)}%"></div>
     ${pos !== null ? `<div class="mark" style="left:${pos}%"></div>` : ""}
-    <div class="ticks"><span style="left:0">1</span><span style="left:${lp(50)}%">50</span><span style="left:${lp(500)}%">500</span><span style="left:100%">2000</span></div></div>`;
+    <div class="ticks"><span style="left:0">0</span><span style="left:${lp(50)}%">50</span><span style="left:${lp(500)}%">500</span><span style="left:100%">2000</span></div></div>`;
 }
 
 function renderReport(rec) {
@@ -707,7 +717,7 @@ function renderReport(rec) {
   <article class="slip" aria-live="polite">
     <div class="slip-head">
       <div class="meta">
-        <span class="eyebrow">ใบรายงานผล${rec.example ? ` <span class="tag">ตัวอย่าง</span>` : ""}${rec.cal === false ? ` <span class="tag">ค่าดิบ · ยังไม่คาลิเบรต</span>` : ""}</span>
+        <span class="eyebrow">ใบรายงานผล${rec.example ? ` <span class="tag">ตัวอย่าง</span>` : ""}${calTag(rec)}</span>
         <span>🕒 ${esc(fmtTime(rec.time))}${esc(timeNote(rec))}</span>
         <span>📍 ${rec.location ? esc(rec.location) : "ไม่ได้ระบุสถานที่"}${rec.gps ? ` · <a href="https://maps.google.com/?q=${rec.gps.lat},${rec.gps.lon}" target="_blank" rel="noopener">${rec.gps.lat.toFixed(5)}, ${rec.gps.lon.toFixed(5)}</a>` : ""}</span>
         ${rec.stable === true ? `<span>✅ ค่านิ่งใน ${rec.wait} วินาที แล้วเฉลี่ย 6 ค่าล่าสุด</span>` : ""}
@@ -955,7 +965,7 @@ function renderCharts() {
   $("chart-ph").innerHTML = lineChart(list, "ph", { name: "pH", min: 6, max: 9, floor: 0, band: [6.5, 8.5], dec: 1,
     color: "var(--c-ph)", fmt: v => v.toFixed(2), status: v => analyzePh(v).st });
   $("chart-tds").innerHTML = lineChart(list, "tds", { name: "TDS", min: 0, max: 600, floor: 0, band: [0, 500], dec: 0,
-    color: "var(--c-tds)", fmt: v => (tdsUnder(v) ? "<" + tdsMin() : String(Math.round(v))), status: v => analyzeTds(v).st });
+    color: "var(--c-tds)", fmt: fTds, status: v => analyzeTds(v).st });
   $("chart-temp").innerHTML = lineChart(list, "temp", { name: "อุณหภูมิ", min: 24, max: 33, band: [25, 32], dec: 0,
     color: "var(--c-temp)", fmt: v => v.toFixed(1), status: v => analyzeTemp(v).st });
 
@@ -1038,10 +1048,23 @@ function recordFromDevice(it, live) {
     time: known ? it.epoch * 1000 : Date.now(),
     timeSource: known ? "device" : (live ? "phone" : "unknown"),
     stable: it.stable, wait: it.wait,
-    raw: it.raw || null, cal: it.cal !== false
+    raw: it.raw || null, cal: it.cal !== false,
+    calPh: it.cal_ph, calTds: it.cal_tds, rawMode: it.raw_mode
   });
   if (!live) { rec.location = ""; rec.gps = null; }   // วัดตอนมือถือไม่ได้ดูอยู่ ไม่รู้สถานที่
   return rec;
+}
+
+// แถบแจ้งเตือนใต้ค่าสด: โหมดค่าดิบ / ใช้ค่ามาตรฐาน (ยังไม่คาลิเบรต)
+function setCalNote(s) {
+  const el = $("raw-note"), std = s.cal_ph === false || s.cal_tds === false;
+  el.hidden = !s.raw_mode && !std;
+  if (el.hidden) return;
+  const which = [s.cal_ph === false ? "pH" : "", s.cal_tds === false ? "TDS" : ""].filter(Boolean).join(" และ ");
+  el.querySelector("b").textContent = s.raw_mode ? "โหมดค่าดิบ · ยังไม่คาลิเบรต" : "ใช้ค่ามาตรฐาน · ยังไม่คาลิเบรต " + which;
+  el.querySelector("span").textContent = s.raw_mode
+    ? "ค่า pH และ TDS คำนวณจากสูตรมาตรฐานของเซนเซอร์ อาจคลาดเคลื่อนจากค่าจริง ตัวเลขเล็กใต้ค่าคือแรงดันดิบ (mV) ที่อ่านได้จริง ระบบบันทึกไว้ทุกครั้งเพื่อใช้คาลิเบรตภายหลัง"
+    : "เครื่องใช้ค่ามาตรฐานของเซนเซอร์ (pH ผิดได้ประมาณ ±0.3–0.5, TDS ประมาณ ±10%) คาลิเบรตด้วยน้ำยามาตรฐาน (กดปุ่มเขียวค้าง → เมนู) จะแม่นขึ้นเป็น pH ±0.05 และ TDS ±2%";
 }
 
 async function poll() {
@@ -1049,7 +1072,11 @@ async function poll() {
     const s = await getJson(apiBase + "/api/state");
     setConn("on", "เชื่อมต่อเครื่องวัดแล้ว");
     setLive(s.live, s.raw);
-    $("raw-note").hidden = !s.raw_mode;
+    if (typeof s.tds_min === "number" && s.tds_min !== deviceTdsMin) {
+      deviceTdsMin = s.tds_min;
+      try { localStorage.setItem("wqm-tds-min", String(s.tds_min)); } catch (e) { /* ไม่เป็นไร */ }
+    }
+    setCalNote(s);
     setBusy(s.busy, s.busy_s || 0, s.busy_max || 30);
     if (s.busy) sawBusy = true;
     if (!s.time_set) fetch(apiBase + "/api/time?epoch=" + Math.floor(Date.now() / 1000), { method: "POST" }).catch(() => {});
@@ -1098,7 +1125,10 @@ async function syncDevice() {
 async function webMeasure() {
   if (apiBase === null) { demoSend(); return; }
   setBusy(true, 0, 30);
-  try { await getJson(apiBase + "/api/measure", { method: "POST" }, 5000); } catch (e) { setBusy(false); setConn("off", "สั่งวัดไม่สำเร็จ"); }
+  try {
+    const r = await getJson(apiBase + "/api/measure", { method: "POST" }, 5000);
+    if (r && r.ok === false) { setBusy(false); alert("เครื่องกำลังอยู่ในเมนูหรือกำลังคาลิเบรต กดปุ่มแดงที่เครื่องเพื่อออกก่อน แล้วสั่งวัดใหม่"); }
+  } catch (e) { setBusy(false); setConn("off", "สั่งวัดไม่สำเร็จ"); }
 }
 
 /* ===== โหมดทดลอง ===== */
