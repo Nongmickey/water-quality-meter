@@ -8,7 +8,7 @@
  *        pH calibrate       = คาลิเบรต pH ด้วยน้ำยา 6.86 (ทำก่อน) / 4.00 / 9.18
  *        TDS calibrate      = เพิ่มจุดคาลิเบรต TDS ด้วยน้ำยามาตรฐาน (สูงสุด 8 จุด)
  *        TDS check          = ตรวจความแม่น TDS กับน้ำยามาตรฐาน (PASS = ผิดไม่เกิน 2% หรือ 1 ppm)
- *        TDS zero (in air)  = ตั้งศูนย์ TDS ตอนหัววัดแห้งอยู่ในอากาศ (ต้องมี ADS1115)
+ *        TDS zero (in air)  = ตั้งศูนย์ TDS ตอนหัววัดแห้งอยู่ในอากาศ (ต้องมี ADS1115 หรือตัวต้านทานยกระดับ 100k)
  *        Cal info           = ดูค่าคาลิเบรตทั้งหมด
  *        pH: use standard   = ลบค่าคาลิเบรต pH กลับไปใช้ค่ามาตรฐาน
  *        TDS: use standard  = ลบค่าคาลิเบรต TDS กลับไปใช้ค่ามาตรฐาน
@@ -30,6 +30,13 @@
  *   - pH 0.00–14.00 (ทศนิยม 2 ตำแหน่ง) อ่านแรงดัน 100 ms (ไฟบ้าน 50 Hz ครบ 5 รอบ) แล้วเฉลี่ยแบบตัดหัวท้าย
  *   - TDS ต่อ ADS1115 (ตัวแปลง 16 บิต): ตั้งแต่ 0.0 ppm ถึงประมาณ 1100 ppm (ต่ำกว่า 100 แสดงทศนิยม 1 ตำแหน่ง)
  *         ไม่มี ADS1115: ประมาณ 35–1100 ppm (ADC ของ ESP32 อ่านต่ำกว่าประมาณ 75 mV ไม่ได้ แสดงเป็น "<35")
+ *         ไม่มี ADS1115 แต่ใส่ตัวต้านทาน 100k จาก 3V3 เข้าจุด D34 (TDS_BIAS_OHM ใน config.h): ตั้งแต่ 0 ppm
+ *
+ * ความทนทาน (เปิดทิ้งไว้ได้นาน)
+ *   - โปรแกรมค้างเกิน 15 วินาที = เริ่มใหม่เอง (watchdog) ค่าคาลิเบรตและผลตรวจไม่หาย
+ *   - ตัวจับเวลาทุกตัวใช้ได้ต่อเนื่องเกิน 49 วัน (millis วนกลับเป็น 0 ไม่มีผล)
+ *   - จอหลุด/ต่อใหม่/ไม่เจอตอนเปิดเครื่อง = หาใหม่และวาดใหม่เอง · WiFi หลุด = เปิดใหม่เอง
+ *   - คาลิเบรตแล้วค่าไม่นิ่งเกิน 5 นาที = ยกเลิกเอง (ไม่ค้างอยู่หน้าคาลิเบรต)
  *
  * หลักการวัดเมื่อกดปุ่ม
  *   อ่านทุก 0.5 วินาที ถ้า 6 ค่าล่าสุด (3 วินาที) แกว่งไม่เกินเกณฑ์ใน config.h
@@ -40,7 +47,7 @@
  * แก้ขาและค่าต่างๆ ได้ในแท็บ config.h · ส่วนวัด TDS อยู่ในแท็บ tds_engine.h
  * หน้าเว็บอยู่ในไฟล์ web_page.h (สร้างจากโฟลเดอร์ web/ ด้วย tools/build_web.py)
  * ไลบรารีที่ต้องติดตั้ง: "LiquidCrystal I2C" (by Frank de Brabander) · ADS1115 ไม่ต้องลงไลบรารี
- * ดูวิธีต่อสายใน docs/wiring-breadboard.png และ docs/wiring-ads1115.png
+ * ดูวิธีต่อสายใน docs/wiring-breadboard.png, docs/wiring-ads1115.png และ docs/wiring-tds-bias.png
  * Serial Monitor 115200: พิมพ์ help ดูคำสั่ง
  */
 
@@ -51,6 +58,8 @@
 #include <LiquidCrystal_I2C.h>
 #include <math.h>
 #include <algorithm>
+#include <esp_system.h>    // สาเหตุที่เครื่องเริ่มใหม่ (ไฟตก / ค้าง)
+#include <esp_task_wdt.h>  // ตัวเฝ้าโปรแกรมค้าง (watchdog)
 #include "web_page.h"  // หน้าเว็บ (สร้างจากโฟลเดอร์ web/ — ห้ามแก้ตรงๆ)
 
 #include "config.h"      // ขา ค่าวงจร วิธีวัด และ WiFi อยู่ในแท็บ config.h
@@ -62,6 +71,7 @@ const float PH_STD_MV    = 2500.0;
 const float PH_STD_SLOPE = -185.3;   // mV ต่อ pH ที่ขา Po (25 °C) pH สูงขึ้น แรงดันลดลง
 const float PH_MID_MAX   = 400;      // น้ำยาจุดกลาง: Po ต้องห่างจากค่ามาตรฐานไม่เกิน 400 mV (~2 pH)
 const unsigned long LONG_MS = 1500;  // กดค้างนานเท่านี้ = เปิดเมนู / เลือก
+const int WDT_SECONDS = 15;          // loop() ค้างเกินนี้ = เริ่มเครื่องใหม่เอง
 
 // ค่า pH จริงของน้ำยามาตรฐานที่ 0, 5, 10, ... 50 °C (NIST) ค่าที่ 25 °C = ค่าบนฉลาก
 const float BUF_400[] = {4.003, 3.999, 3.998, 3.999, 4.002, 4.008, 4.015, 4.024, 4.035, 4.047, 4.060};
@@ -107,7 +117,8 @@ bool timeSet = false;
 // การวัดแบบรอค่านิ่ง
 bool measureRequested = false;
 bool measuring = false;
-unsigned long measureStart = 0, nextSampleAt = 0;
+unsigned long measureStart = 0, lastSampleAt = 0;
+bool sampleNow = false;       // อ่านค่ารอบแรกทันที (ไม่ต้องรอ 0.5 วินาที)
 Values win[STABLE_WINDOW];
 float winMv[STABLE_WINDOW][3];   // แรงดันดิบของแต่ละค่าใน window
 int winCount = 0, winPos = 0;
@@ -134,6 +145,14 @@ enum Mode { M_LIVE, M_MENU, M_PICK_PH, M_PICK_TDS, M_STD, M_PH_DONE, M_TDS_DONE,
             M_INFO, M_CONFIRM, M_MESSAGE, M_WIFI };
 enum StdKind { SK_PH, SK_TDS_CAL, SK_TDS_CHECK, SK_TDS_ZERO };
 enum MenuItem { MI_PH_CAL, MI_TDS_CAL, MI_TDS_CHECK, MI_TDS_ZERO, MI_INFO, MI_PH_STD, MI_TDS_STD, MI_WIFI, MI_EXIT, MENU_COUNT };
+// ปุ่ม (ชนิดข้อมูลทุกตัวต้องประกาศก่อนฟังก์ชันแรก ไม่งั้น Arduino IDE คอมไพล์ไม่ผ่าน)
+enum BtnEvent { BTN_NONE, BTN_SHORT, BTN_LONG };
+struct Button {
+  int pin;
+  volatile bool *edge;
+  bool down, longSent;
+  unsigned long downMs, lastEventMs;
+};
 const char *MENU_ITEMS[MENU_COUNT] = {"pH calibrate", "TDS calibrate", "TDS check", "TDS zero (in air)", "Cal info",
                                       "pH: use standard", "TDS: use standard", "WiFi info", "Exit"};
 String phPick[4], tdsPick[SOL_COUNT + 1];   // รายการน้ำยา (สร้างตอนเปิดเครื่อง)
@@ -152,7 +171,11 @@ String  infoLines[8 + MAX_PTS];
 int     infoN = 0, infoTop = 0;
 
 String statusLine = "";
-unsigned long statusUntil = 0;
+unsigned long statusAt = 0, statusMs = 0;   // ข้อความแถวล่าง: เริ่มแสดงเมื่อไร นานเท่าไร (0 = ไม่แสดง)
+unsigned long stdStart = 0;                   // เริ่มคาลิเบรตเมื่อไร (ไม่นิ่งเกิน CAL_MAX_MS = ยกเลิก)
+uint8_t lcdAddr = 0;
+bool wdtOn = false;
+const char *resetText = "";
 String lcdCache[4];
 
 volatile bool edgeGreen = false, edgeRed = false;   // จำว่ามีการกด (กดเร็วแค่ไหนก็ไม่หลุด)
@@ -262,8 +285,9 @@ uint8_t calFlags() {
 }
 
 // ================= จอ LCD =================
-void initLcd() {
+void initLcd(bool quiet) {   // quiet = ไม่ต้องพิมพ์ว่าไม่พบจอ (ตอนหาใหม่ซ้ำๆ)
   Wire.begin(PIN_SDA, PIN_SCL);
+  Wire.setTimeOut(50);              // สายจอหลวม: รอไม่เกิน 50 ms ไม่ค้าง
   // โมดูล I2C ของจอใช้ที่อยู่ 0x20-0x27 (PCF8574) หรือ 0x38-0x3F (PCF8574A) ไล่หาทุกค่า
   const uint8_t candidates[] = {0x27, 0x3F, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26,
                                 0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E};
@@ -273,10 +297,11 @@ void initLcd() {
     if (Wire.endTransmission() == 0) { addr = a; break; }
   }
   if (addr == 0) {
-    Serial.println("ไม่พบจอ LCD! ตรวจสาย SDA/SCL/VCC/GND");
+    if (!quiet) Serial.println("ไม่พบจอ LCD! ตรวจสาย SDA/SCL/VCC/GND (เครื่องยังทำงาน และจะหาจอใหม่ทุก 10 วินาที)");
     return;
   }
   Serial.printf("พบจอ LCD ที่ 0x%02X\n", addr);
+  lcdAddr = addr;
   lcd = new LiquidCrystal_I2C(addr, 20, 4);
   lcd->init();
   lcd->backlight();
@@ -290,6 +315,42 @@ void lcdLine(int row, String s) {
   lcdCache[row] = s;
   lcd->setCursor(0, row);
   lcd->print(s);
+}
+
+void drawLcd();
+
+// ดูแลจอทุก 1 วินาที: เขียนทับทีละแถว (ตัวอักษรเพี้ยนจากสัญญาณรบกวนหายเอง)
+// จอหลุดแล้วต่อกลับ = ตั้งจอใหม่ · ไม่เจอจอตอนเปิดเครื่อง = หาใหม่ทุก 10 วินาที
+void lcdKeepAlive() {
+  static unsigned long last = 0;
+  static uint8_t row = 0, tries = 0;
+  static bool lost = false;
+  if (millis() - last < 1000) return;
+  last = millis();
+  if (!lcd) {
+    if (++tries < 10) return;
+    tries = 0;
+    initLcd(true);
+    if (lcd) { for (int i = 0; i < 4; i++) lcdCache[i] = ""; drawLcd(); }
+    return;
+  }
+  Wire.beginTransmission(lcdAddr);
+  if (Wire.endTransmission() != 0) {
+    if (!lost) Serial.println("จอ LCD ไม่ตอบ (สายหลวม?) เครื่องยังวัดต่อได้ จะตั้งจอใหม่เมื่อต่อกลับ");
+    lost = true;
+    return;
+  }
+  if (lost) {
+    lost = false;
+    lcd->init();
+    lcd->backlight();
+    for (int i = 0; i < 4; i++) lcdCache[i] = "";
+    Serial.println("จอ LCD กลับมาแล้ว");
+  } else {
+    lcdCache[row] = "";
+    row = (row + 1) % 4;
+  }
+  drawLcd();
 }
 
 String fmt(float v, int digits) { return isnan(v) ? String("-") : String(v, digits); }
@@ -313,7 +374,8 @@ String tdsTag() { return RAW_MODE ? String("RAW") : nPts ? String(nPts) + "pt" :
 
 void showStatus(const String &s, unsigned long ms) {
   statusLine = s;
-  statusUntil = millis() + ms;
+  statusAt = millis();
+  statusMs = ms;
 }
 
 void showMessage(String a, String b, String c, String d, unsigned long ms) {
@@ -353,7 +415,7 @@ void drawLcd() {
       lcdLine(0, withTag("pH  : " + fmt(live.ph, 2), phTag()));
       lcdLine(1, withTag("TDS : " + tdsText(live.tds), tdsTag()));
       lcdLine(2, "Temp: " + (isnan(live.temp) ? String("-") : fmt(live.temp, 1) + " C"));
-      if (millis() < statusUntil) {
+      if (millis() - statusAt < statusMs) {
         lcdLine(3, statusLine);
       } else if (RAW_MODE) {        // โหมดค่าดิบ: แสดงแรงดันดิบ pH/TDS/อุณหภูมิ (mV)
         lcdLine(3, "mV " + String(rawPhMv, 0) + "/" + String(rawTdsMv, 0) + "/" + String(rawTempMv, 0));
@@ -428,7 +490,7 @@ void drawLcd() {
       break;
     case M_WIFI:
       lcdLine(0, "WiFi: " + String(AP_SSID));
-      lcdLine(1, "Pass: " + String(AP_PASS));
+      lcdLine(1, "Pass: " + (strlen(AP_PASS) >= 8 ? String(AP_PASS) : String("(none)")));
       lcdLine(2, "Web : " + WiFi.softAPIP().toString());
       lcdLine(3, "Phones: " + String(WiFi.softAPgetStationNum()));
       break;
@@ -510,9 +572,9 @@ bool windowStable(Values &avg) {
 void startMeasure() {
   measuring = true;
   measureStart = millis();
-  nextSampleAt = 0;
   winCount = 0;
   winPos = 0;
+  sampleNow = true;
   Serial.println("เริ่มวัด: รอค่านิ่ง...");
 }
 
@@ -529,9 +591,9 @@ void finishMeasure(const Values &v, const float *mv, bool stable, unsigned long 
   for (int k = 0; k < 3; k++) last.mv[k] = mv[k];
   logAppend(last);
 
-  Serial.printf("ผลตรวจ #%u: pH=%s TDS=%s T=%s  %s (%u วินาที) | mV pH=%.0f TDS=%.1f T=%.0f | pH:%s TDS:%s\n", last.id,
+  Serial.printf("ผลตรวจ #%u: pH=%s TDS=%s T=%s  %s (%u วินาที) | mV pH=%.0f TDS=%.1f T=%.0f | pH:%s TDS:%s\n", (unsigned)last.id,
                 fmt(v.ph, 2).c_str(), fmt(v.tds, 1).c_str(), fmt(v.temp, 1).c_str(),
-                stable ? "ค่านิ่ง" : "ค่ายังไม่นิ่ง", last.wait, mv[0], mv[1], mv[2],
+                stable ? "ค่านิ่ง" : "ค่ายังไม่นิ่ง", (unsigned)last.wait, mv[0], mv[1], mv[2],
                 phCalMid ? "คาลิเบรตแล้ว" : "ค่ามาตรฐาน", nPts ? "คาลิเบรตแล้ว" : "ค่ามาตรฐาน");
   if (isnan(v.ph) && isnan(v.tds) && isnan(v.temp)) {
     showStatus("No sensor reading!", 5000);
@@ -545,9 +607,16 @@ void finishMeasure(const Values &v, const float *mv, bool stable, unsigned long 
   drawLcd();
 }
 
+// ถึงเวลาอ่านค่ารอบถัดไปหรือยัง (ทุก SAMPLE_MS ใช้ได้แม้ millis() วนกลับ)
+bool sampleDue() {
+  if (!sampleNow && millis() - lastSampleAt < SAMPLE_MS) return false;
+  sampleNow = false;
+  lastSampleAt = millis();
+  return true;
+}
+
 void stepMeasure() {
-  if (millis() < nextSampleAt) return;
-  nextSampleAt = millis() + SAMPLE_MS;
+  if (!sampleDue()) return;
 
   Values v = readAll();
   live = v;
@@ -663,7 +732,8 @@ void beginStd(StdKind kind, float ref) {
   stdRef = ref;
   stdNoTemp = false;
   resetStd();
-  nextSampleAt = 0;
+  sampleNow = true;
+  stdStart = millis();
   mode = M_STD;
 }
 
@@ -853,8 +923,12 @@ void eraseTds() {
 // คาลิเบรต: อ่านทุก 0.5 วินาที รอ 6 ค่าล่าสุด (3 วินาที) นิ่ง แล้วเฉลี่ยต่ออีก 20 ค่า (10 วินาที)
 // ระหว่างเฉลี่ยถ้าไม่นิ่ง เริ่มนับใหม่
 void stepStd() {
-  if (millis() < nextSampleAt) return;
-  nextSampleAt = millis() + SAMPLE_MS;
+  if (!sampleDue()) return;
+  if (millis() - stdStart > CAL_MAX_MS) {       // ค่าไม่นิ่งนานเกินไป: ยกเลิกเอง ไม่ค้างอยู่หน้านี้
+    Serial.printf("ค่าไม่นิ่งเกิน %lu นาที ยกเลิก: ตรวจหัววัด สาย และน้ำยา แล้วลองใหม่\n", CAL_MAX_MS / 60000UL);
+    showMessage("Not stable " + String(CAL_MAX_MS / 60000UL) + " min", "Cancelled", "Check probe, wires", "and solution", 6000);
+    return;
+  }
   live = readAll();
   if (isnan(live.temp)) stdNoTemp = true;
   float t = isnan(live.temp) ? 25.0 : live.temp;
@@ -905,14 +979,6 @@ void stepStd() {
 }
 
 // ================= ปุ่ม: แยกกด 1 ครั้ง / กดค้าง =================
-enum BtnEvent { BTN_NONE, BTN_SHORT, BTN_LONG };
-
-struct Button {
-  int pin;
-  volatile bool *edge;
-  bool down, longSent;
-  unsigned long downMs, lastEventMs;
-};
 Button green = {PIN_BUTTON, &edgeGreen, false, false, 0, 0};
 Button red   = {PIN_BUTTON_RED, &edgeRed, false, false, 0, 0};
 
@@ -970,7 +1036,7 @@ void handleGreen(BtnEvent ev) {
         if (!measuring) measureRequested = true;
       } else {
         cancelMeasure("เปิดเมนู");
-        statusUntil = 0;
+        statusMs = 0;
         backToMenu(0);
       }
       break;
@@ -1020,7 +1086,7 @@ void handleRed() {
         cancelMeasure("ปุ่มแดง");
         showStatus("Cancelled", 3000);
       } else {
-        statusUntil = 0;           // ล้างข้อความแถวล่าง
+        statusMs = 0;              // ล้างข้อความแถวล่าง
       }
       break;
     case M_PICK_PH:  backToMenu(MI_PH_CAL); break;
@@ -1072,12 +1138,16 @@ void handleState() {
   j += ",\"tds_min\":" + String(adsOk || tdsBiased() ? 0 : TDS_MIN_ESP);   // ต่ำกว่านี้วัดไม่ได้ (ESP32 ส่งมาเป็น 0)
   j += ",\"menu\":" + String(jbool(mode != M_LIVE && mode != M_MESSAGE));
   j += ",\"log_count\":" + String(logCount);
-  j += ",\"time_set\":" + String(jbool(timeSet)) + "}";
+  j += ",\"time_set\":" + String(jbool(timeSet));
+  j += ",\"up\":" + String(millis() / 1000) + ",\"heap\":" + String(ESP.getFreeHeap());
+  j += ",\"reset\":\"" + String(resetText) + "\"}";
   sendJson(j);
 }
 
 void handleLog() {
-  String j = "{\"items\":[";
+  String j;
+  j.reserve(16 + logCount * 330);       // จองที่ครั้งเดียว ไม่ให้หน่วยความจำแตกเป็นชิ้น
+  j = "{\"items\":[";
   for (int i = 0; i < logCount; i++) {
     const LogEntry &e = logBuf[(logHead - logCount + i + LOG_SIZE) % LOG_SIZE];
     Values v;
@@ -1181,12 +1251,70 @@ void handleSerial() {
   drawLcd();
 }
 
+// ================= WiFi / watchdog / สาเหตุที่เริ่มใหม่ =================
+const char *apPass() { return strlen(AP_PASS) >= 8 ? AP_PASS : nullptr; }   // รหัสสั้นกว่า 8 ตัว = WiFi เปิดไม่ได้ จึงเปิดแบบไม่มีรหัสแทน
+
+void startAp() {
+  WiFi.persistent(false);              // ไม่เขียนค่า WiFi ลงหน่วยความจำทุกครั้ง
+  WiFi.mode(WIFI_AP);
+  if (!apPass()) Serial.println("AP_PASS สั้นกว่า 8 ตัวอักษร: เปิด WiFi แบบไม่มีรหัส (แก้ใน config.h)");
+  for (int i = 0; i < 3; i++) {
+    if (WiFi.softAP(AP_SSID, apPass())) return;
+    Serial.println("เปิด WiFi ไม่สำเร็จ ลองใหม่...");
+    delay(500);
+  }
+}
+
+// ตรวจทุก 30 วินาทีว่า WiFi ยังเปิดอยู่ (หลุด = เปิดใหม่)
+void apKeepAlive() {
+  static unsigned long last = 0;
+  if (millis() - last < 30000) return;
+  last = millis();
+  if (WiFi.getMode() == WIFI_AP && WiFi.softAPIP()[0] != 0) return;
+  Serial.println("WiFi ปิดไป: เปิดใหม่");
+  startAp();
+}
+
+void startWatchdog() {
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+  esp_task_wdt_config_t cfg = {};
+  cfg.timeout_ms = WDT_SECONDS * 1000;
+  cfg.idle_core_mask = 1;              // เฝ้า core 0 เหมือนค่าเดิมของบอร์ด
+  cfg.trigger_panic = true;
+  if (esp_task_wdt_reconfigure(&cfg) != ESP_OK) esp_task_wdt_init(&cfg);
+#else
+  esp_task_wdt_init(WDT_SECONDS, true);
+#endif
+  wdtOn = esp_task_wdt_add(NULL) == ESP_OK;   // เฝ้า loop()
+  if (wdtOn) Serial.printf("watchdog: เปิด (ค้างเกิน %d วินาที = เริ่มใหม่เอง)\n", WDT_SECONDS);
+  else Serial.println("watchdog: เปิดไม่ได้ (เครื่องยังทำงานปกติ)");
+}
+
+const char *resetReasonText() {
+  switch (esp_reset_reason()) {
+    case ESP_RST_POWERON:  return "power on";
+    case ESP_RST_SW:       return "software";
+    case ESP_RST_PANIC:    return "crash";
+    case ESP_RST_INT_WDT:
+    case ESP_RST_TASK_WDT:
+    case ESP_RST_WDT:      return "watchdog";
+    case ESP_RST_BROWNOUT: return "brownout";
+    case ESP_RST_DEEPSLEEP: return "deep sleep";
+    case ESP_RST_EXT:      return "reset pin";
+    default:               return "other";
+  }
+}
+
 // ================= setup / loop =================
 void setup() {
   Serial.begin(115200);
   Serial.setTimeout(50);
   delay(200);
   Serial.println("\n=== เครื่องวัดคุณภาพน้ำ ===");
+  resetText = resetReasonText();
+  Serial.printf("เริ่มเครื่องเพราะ: %s\n", resetText);
+  if (esp_reset_reason() == ESP_RST_BROWNOUT)
+    Serial.println("  ไฟตก! ใช้สาย USB/อะแดปเตอร์ที่จ่ายไฟได้อย่างน้อย 1 A และเช็กตัวเก็บประจุ 100µF ที่รางไฟ");
 
   analogReadResolution(12);
   pinMode(PIN_BUTTON, INPUT_PULLUP);
@@ -1199,7 +1327,7 @@ void setup() {
   prefs.begin("wqm", false);
   logLoad();
 
-  initLcd();
+  initLcd(false);
   lcdLine(0, "Smart Water System");
   lcdLine(1, "Starting...");
 
@@ -1215,8 +1343,7 @@ void setup() {
   for (int i = 0; i < SOL_COUNT; i++) tdsPick[i] = SOL_NAMES[i];
   tdsPick[SOL_COUNT] = "Back";
 
-  WiFi.mode(WIFI_AP);
-  WiFi.softAP(AP_SSID, AP_PASS);
+  startAp();
   bootId = esp_random() % 1000000;
 
   server.enableCORS(true);  // ให้หน้าเว็บที่เปิดจาก VS Code เรียก API ได้
@@ -1229,18 +1356,22 @@ void setup() {
   server.begin();
 
   Serial.printf("WiFi: %s  รหัส: %s  เปิดเว็บ: http://%s\n",
-                AP_SSID, AP_PASS, WiFi.softAPIP().toString().c_str());
+                AP_SSID, apPass() ? AP_PASS : "(ไม่มี)", WiFi.softAPIP().toString().c_str());
   printCalInfo();
   printHelp();
   String tdsLine = calOtherAdc ? String("TDS cal other ADC!") : nPts ? "TDS: " + String(nPts) + " cal pts" : String("TDS: standard");
   showMessage(adsOk ? "TDS ADS1115 0ppm+" : tdsBiased() ? "TDS ESP32+bias 0ppm+" : "TDS ESP32 35ppm+",
               phCalMid ? "pH: " + String(phPoints()) + " cal pts" : String("pH: standard"),
               tdsLine, "Hold GREEN = menu", 3500);
+  if (esp_reset_reason() == ESP_RST_BROWNOUT) showStatus("Restart: low power!", 15000);
+  else if (strcmp(resetText, "watchdog") == 0 || strcmp(resetText, "crash") == 0) showStatus("Auto restarted", 10000);
   drawLcd();
+  startWatchdog();
 }
 
 void loop() {
   static unsigned long lastRead = 0;
+  if (wdtOn) esp_task_wdt_reset();     // บอก watchdog ว่าโปรแกรมยังทำงานปกติ
 
   BtnEvent g = pollButton(green);
   BtnEvent r = pollButton(red);
@@ -1248,6 +1379,8 @@ void loop() {
   if (r != BTN_NONE) { handleRed(); drawLcd(); }
   server.handleClient();
   handleSerial();
+  lcdKeepAlive();
+  apKeepAlive();
 
   if ((mode == M_MESSAGE || mode == M_WIFI) && (long)(millis() - msgUntil) >= 0) { mode = M_LIVE; drawLcd(); }
 

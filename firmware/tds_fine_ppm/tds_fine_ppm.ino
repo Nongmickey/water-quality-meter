@@ -156,6 +156,14 @@ int   jumpCount = 0;
 
 enum Mode { M_LIVE, M_MENU, M_PICK, M_STD, M_CAL_DONE, M_CHECK_DONE, M_MESSAGE, M_INFO, M_CONFIRM };
 enum StdKind { SK_CAL, SK_CHECK, SK_ZERO };
+// ปุ่ม (ชนิดข้อมูลทุกตัวต้องประกาศก่อนฟังก์ชันแรก ไม่งั้น Arduino IDE คอมไพล์ไม่ผ่าน)
+enum BtnEvent { BTN_NONE, BTN_SHORT, BTN_LONG };
+struct Button {
+  int pin;
+  volatile bool *edge;
+  bool down, longSent;
+  unsigned long downMs, lastEventMs;
+};
 Mode    mode = M_LIVE;
 int     menuPos = 0, pickPos = 0;
 StdKind stdKind = SK_CAL;
@@ -603,14 +611,6 @@ void buildInfo() {
 }
 
 // ---------- ปุ่ม: แยกกด 1 ครั้ง / กดค้าง ----------
-enum BtnEvent { BTN_NONE, BTN_SHORT, BTN_LONG };
-
-struct Button {
-  int pin;
-  volatile bool *edge;
-  bool down, longSent;
-  unsigned long downMs, lastEventMs;
-};
 Button green = {PIN_BUTTON, &edgeGreen, false, false, 0, 0};
 Button red   = {PIN_RED,    &edgeRed,   false, false, 0, 0};
 
