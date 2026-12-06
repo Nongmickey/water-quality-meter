@@ -144,6 +144,23 @@ NTC = หัววัดสแตนเลส (สลับสายได้ �
 6. Tools → Board → **ESP32 Dev Module** แล้วเลือก Port ให้ถูก
 7. กด Upload (ถ้าค้างที่ `Connecting...` ให้กดปุ่ม **BOOT** บนบอร์ดค้างไว้)
 
+### ลงโปรแกรมด้วย VS Code + PlatformIO (แทน Arduino IDE)
+
+ใช้โค้ดชุดเดียวกันใน `firmware/water_quality_meter` ตั้งค่าไว้ใน `platformio.ini` แล้ว (บอร์ด, ไลบรารีจอ, ความเร็ว Serial)
+
+1. ติดตั้ง **VS Code** → แท็บ Extensions → ค้นหา **PlatformIO IDE** → Install แล้วรอให้ติดตั้งเสร็จ (ครั้งแรกหลายนาที)
+   - Linux Mint/Ubuntu ถ้าติดตั้งไม่ผ่าน ให้รัน `sudo apt install python3-venv` ก่อน
+   - Linux ต้องให้สิทธิ์พอร์ต USB ครั้งเดียว: `sudo usermod -aG dialout $USER` แล้ว Log out / Log in ใหม่
+2. ดึงโค้ด branch **firmware-v1**: `git clone -b firmware-v1 https://github.com/Nongmickey/water-quality-meter.git`
+3. VS Code → File → Open Folder → เลือกโฟลเดอร์ `water-quality-meter` (โฟลเดอร์บนสุดที่มี `platformio.ini`)
+   ครั้งแรก PlatformIO จะดาวน์โหลดบอร์ด ESP32 และไลบรารีจอเอง รอจนแถบล่างหยุดหมุน
+4. เสียบ ESP32 แล้วกดที่แถบล่าง: **✓ Build** → **→ Upload** (ค้างที่ `Connecting...` ให้กด **BOOT** ค้างไว้) → **ปลั๊ก Serial Monitor**
+5. แก้ค่าเครื่องที่ `firmware/water_quality_meter/config.h` แล้วกด Upload ใหม่
+   แก้หน้าเว็บใน `web/` → กด Ctrl+Shift+B (สร้าง `web_page.h`) → Upload
+
+> ค่าคาลิเบรตและผลตรวจที่บันทึกไว้ไม่หายเมื่อสลับไปมาระหว่าง Arduino IDE กับ PlatformIO
+> ยกเว้นกดเมนู **Erase Flash** ของ PlatformIO ซึ่งจะลบทุกอย่าง
+
 ## วิธีใช้งาน
 
 1. เปิดเครื่อง รอจอขึ้นค่า pH / TDS / Temp
@@ -309,7 +326,7 @@ ADC ของ ESP32 อ่านแรงดัน 0–0.075 V ไม่ได�
 ## โครงสร้างไฟล์
 
 ```
-firmware/water_quality_meter/      ← เปิดด้วย Arduino IDE
+firmware/water_quality_meter/      ← เปิดด้วย Arduino IDE (หรือ VS Code + PlatformIO)
   water_quality_meter.ino          การทำงานของเครื่อง เมนู และคาลิเบรต pH 3 จุด
   tds_engine.h                     วัด TDS แบบละเอียด (ADS1115 / ESP32 / ESP32+ตัวต้านทานยกระดับ) + เส้นคาลิเบรตหลายจุด
   config.h                         ขา ค่าวงจร น้ำยาคาลิเบรต WiFi (แก้ตรงนี้)
@@ -330,7 +347,8 @@ docs/wiring.svg, wiring.png        แผนผังการต่อสาย
 docs/wiring-ads1115.png            การต่อ ADS1115 (วัด TDS ละเอียด)
 docs/wiring-tds-bias.png           การต่อตัวต้านทาน 100k แทน ADS1115 (วัด TDS ตั้งแต่ 0 ppm)
 docs/tds-flow.png, tds-buttons.png การทำงานของ tds_fine_ppm และการใช้ปุ่ม
-.vscode/                           ตั้งค่า VS Code (Live Server, ปุ่มลัด build)
+.vscode/                           ตั้งค่า VS Code (Live Server, PlatformIO, ปุ่มลัด build)
+platformio.ini                     ตั้งค่า PlatformIO (บอร์ด ESP32 Dev Module, ไลบรารีจอ, Serial 115200)
 ```
 
 ### API ของเครื่องวัด (สำหรับแก้เว็บ)
