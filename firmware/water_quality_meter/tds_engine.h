@@ -16,7 +16,15 @@ const int   MAX_PTS       = 8;        // จุดคาลิเบรตสู
 const float K_MIN = 0.4, K_MAX = 2.5; // ตัวคูณที่ยอมรับได้ (เกินนี้ = น้ำยาผิดหรือสายผิด)
 const float ZERO_MAX_MV   = 25;       // ศูนย์ต้องไม่เกิน 25 mV ถ้าเกิน = หัววัดเปียกหรืออยู่ในน้ำ
 const float TOL_PCT = 2.0, TOL_MIN = 1.0;   // ตรวจ (Check): PASS = ผิดไม่เกิน 2% หรือไม่เกิน 1 ppm
-const int   TDS_MIN_ESP   = 35;       // ไม่มี ADS1115: วัดต่ำกว่าประมาณ 35 ppm ไม่ได้ (ส่งเป็น 0)
+const int   TDS_MIN_ESP   = 35;       // ไม่มี ADS1115 และไม่มีตัวต้านทานยกระดับ: วัดต่ำกว่าประมาณ 35 ppm ไม่ได้ (ส่งเป็น 0)
+
+// ---------- ตัวต้านทานยกระดับ (TDS_BIAS_OHM ใน config.h) ----------
+// ตัวต้านทานจาก 3V3 ไปจุด D34 ยกแรงดันขึ้นคงที่ประมาณ 150 mV (พ้นช่วงต่ำกว่า 75 mV ที่ ESP32 อ่านไม่ได้)
+// โปรแกรมหักส่วนที่ยกออก (ค่าศูนย์) และชดเชยสัญญาณที่ลดลงเล็กน้อย (ตัวแบ่งแรงดัน 4.7k กับตัวต้านทานยกระดับ)
+bool  tdsBiased()  { return TDS_BIAS_OHM > 0; }
+float biasMv()     { return tdsBiased() ? VREF_MV * R_FILTER / (TDS_BIAS_OHM + R_FILTER) : 0; }   // ค่าศูนย์ตามทฤษฎี
+float biasGain()   { return tdsBiased() ? (TDS_BIAS_OHM + R_FILTER) / TDS_BIAS_OHM : 1; }
+float overMv()     { return OVER_MV / biasGain() + biasMv(); }   // แรงดันที่จุด D34 เมื่อบอร์ด TDS ออกสูงสุด
 
 // ช่วงวัด ADC ของ ESP32: ใช้ช่วงแรกที่ค่ายังไม่เกิน maxMv
 struct EspRange { adc_attenuation_t att; float maxMv; const char *name; };
@@ -58,6 +66,7 @@ float ptRaw[MAX_PTS];                 // ค่าดิบ (ppm สูตรม
 float zeroMv = 0;                     // แรงดันตอนหัววัดอยู่ในอากาศ
 bool  calOtherAdc = false;            // ค่าคาลิเบรตที่จำไว้ทำกับตัวแปลงอีกแบบ (ใช้ไม่ได้)
 CalPt newPts[MAX_PTS]; int newN = 0;  // จุดชุดใหม่ รอกดบันทึก
+int   adcKind() { return (adsOk ? 1 : 0) + (tdsBiased() ? 2 : 0); }   // ค่าคาลิเบรตใช้ได้เฉพาะวงจรแบบเดียวกัน
 
 // ---------- ADC ของ ESP32 ----------
 // ตั้งช่วงวัดของขา ให้ถูกทั้ง core 2.x และ 3.x
@@ -175,8 +184,8 @@ float readTdsMv() {
   else if (espRange == 0 && zeroFrac > 0.3) tdsLow = true;
   else if (espRange > 0 || zeroFrac < 0.1) tdsLow = false;
   // เกินที่บอร์ด TDS วัดได้
-  if (mv > OVER_MV) tdsOver = true;
-  else if (mv < OVER_MV - 50) tdsOver = false;
+  if (mv > overMv()) tdsOver = true;
+  else if (mv < overMv() - 50) tdsOver = false;
   return mv;
 }
 
@@ -186,7 +195,7 @@ const char *tdsRangeName() { return adsOk ? ADS_RANGES[adsRange].name : ESP_RANG
 // ค่าดิบ: หักศูนย์ + ชดเชยอุณหภูมิเป็น 25 °C + สูตร DFRobot (ยังไม่แก้คาลิเบรต)
 float rawPpm(float mv, float tempC) {
   float t = isnan(tempC) ? 25.0 : tempC;
-  float v = (mv - zeroMv) / 1000.0 / (1.0 + 0.02 * (t - 25.0));
+  float v = (mv - zeroMv) * biasGain() / 1000.0 / (1.0 + 0.02 * (t - 25.0));
   if (v <= 0) return 0;
   return (133.42 * v * v * v - 255.86 * v * v + 857.39 * v) * 0.5;
 }
@@ -245,28 +254,35 @@ void tdsSaveCal() {
   tdsPrefs.putInt("n", nPts);
   tdsPrefs.putBytes("pts", pts, sizeof(pts));
   tdsPrefs.putFloat("zero", zeroMv);
-  tdsPrefs.putInt("adc", adsOk ? 1 : 0);
+  tdsPrefs.putInt("adc", adcKind());
   calOtherAdc = false;
 }
 
 // use = false: โหมดค่าดิบ ไม่ใช้ค่าคาลิเบรต
 void tdsLoadCal(bool use) {
   nPts = 0;
-  zeroMv = 0;
+  zeroMv = biasMv();                  // ยังไม่ตั้งศูนย์ = ใช้ค่าตามทฤษฎี (ไม่มีตัวต้านทานยกระดับ = 0)
   calOtherAdc = false;
   if (use) {
     int adc = tdsPrefs.getInt("adc", -1);
     nPts = tdsPrefs.getInt("n", 0);
-    zeroMv = tdsPrefs.getFloat("zero", 0);
+    zeroMv = tdsPrefs.getFloat("zero", biasMv());
     if (nPts < 0 || nPts > MAX_PTS) nPts = 0;
     if (nPts > 0 && tdsPrefs.getBytes("pts", pts, sizeof(pts)) != sizeof(pts)) nPts = 0;
-    if (adc >= 0 && adc != (adsOk ? 1 : 0) && (nPts > 0 || zeroMv != 0)) {
-      calOtherAdc = true;             // เช่น คาลิเบรตตอนมี ADS1115 แล้วถอดออก
+    if (adc >= 0 && adc != adcKind() && (nPts > 0 || zeroMv != biasMv())) {
+      calOtherAdc = true;             // เช่น คาลิเบรตตอนมี ADS1115 แล้วถอดออก หรือเพิ่งใส่ตัวต้านทานยกระดับ
       nPts = 0;
-      zeroMv = 0;
+      zeroMv = biasMv();
     }
   }
   updateRaw();
+}
+
+// ค่าศูนย์ที่วัดได้สมเหตุสมผลไหม (หัววัดแห้งอยู่ในอากาศ)
+bool zeroOk(float mv) {
+  if (!tdsBiased()) return fabs(mv) <= ZERO_MAX_MV;
+  if (!adsOk && tdsLow) return false;              // ยังอยู่ในช่วงที่ ESP32 อ่านไม่ได้ = ไม่ได้ต่อตัวต้านทานจริง
+  return fabs(mv - biasMv()) <= 0.4 * biasMv();   // ตัวต้านทาน ±5% + ไฟ 3V3 ±3% + ความต้านทานขาออกบอร์ด
 }
 
 // รวมจุดใหม่เข้ากับจุดเดิม (น้ำยาค่าเดียวกัน = แทนที่) แล้วตรวจลำดับ
@@ -297,7 +313,7 @@ void tdsSaveNewPoints() {
 
 void tdsEraseCal() {
   nPts = 0;
-  zeroMv = 0;
+  zeroMv = biasMv();
   calOtherAdc = false;
   tdsPrefs.remove("n");
   tdsPrefs.remove("pts");

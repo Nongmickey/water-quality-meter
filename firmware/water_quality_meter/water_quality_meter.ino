@@ -199,6 +199,7 @@ float readTds(float tempC) {
   rawTdsMv = isnan(mv) ? 0 : mv;
   if (isnan(mv)) return NAN;                    // ADS1115 ไม่ตอบ (สายหลุด)
   if (tdsSpread > NOISE_SPREAD_MV) return NAN;  // สัญญาณแกว่งมาก = ไม่ได้ต่อบอร์ด TDS
+  if (tdsBiased() && mv > overMv() + 300) return NAN;   // มีตัวต้านทานยกระดับ แต่บอร์ด TDS หลุด (ถูกดึงขึ้นไป 3.3 V)
   if (tdsLow) return 0;                         // ESP32: ต่ำกว่าที่อ่านได้ (<35 ppm) หรือไม่ได้จุ่มน้ำ
   return tdsPpm(mv, tempC);
 }
@@ -303,7 +304,7 @@ String withTag(String s, const String &tag) {
 
 String tdsText(float v) {
   if (isnan(v)) return tdsAdcError ? String("ADC error") : String("-");
-  if (!adsOk && tdsLow) return "<" + String(TDS_MIN_ESP) + " ppm";
+  if (!adsOk && tdsLow) return "<" + String(TDS_MIN_ESP) + " ppm";   // (มีตัวต้านทานยกระดับจะไม่เกิด)
   return String(tdsOver ? ">" : "") + fmtPpm(v) + " ppm";
 }
 
@@ -614,7 +615,9 @@ void printCalInfo() {
                 phCalAlk ? "คาลิเบรตแล้ว" : "ยังไม่คาลิเบรต");
   Serial.println("--- TDS ---");
   Serial.printf("  ตัวแปลงสัญญาณ: %s\n", adsOk ? "ADS1115 16 บิต (วัดได้ 0 ถึงประมาณ 1100 ppm)"
-                                              : "ADC ของ ESP32 (วัดได้ประมาณ 35 ถึง 1100 ppm, ต่อ ADS1115 จะวัดได้ตั้งแต่ 0)");
+                                 : tdsBiased() ? "ADC ของ ESP32 + ตัวต้านทานยกระดับ (วัดได้ 0 ถึงประมาณ 1100 ppm)"
+                                               : "ADC ของ ESP32 (วัดได้ประมาณ 35 ถึง 1100 ppm, ต่อ ADS1115 หรือตัวต้านทานยกระดับ 100k จะวัดได้ตั้งแต่ 0)");
+  if (tdsBiased()) Serial.printf("  ตัวต้านทานยกระดับ %.0f ohm: ศูนย์ตามทฤษฎี %.1f mV, ชดเชยสัญญาณ x%.4f\n", TDS_BIAS_OHM, biasMv(), biasGain());
   if (calOtherAdc) Serial.println("  ค่าคาลิเบรตที่จำไว้ทำกับตัวแปลงอีกแบบ ใช้ไม่ได้: คาลิเบรตใหม่");
   Serial.printf("  ศูนย์: %+.2f mV\n", zeroMv);
   if (nPts == 0) Serial.println("  ยังไม่คาลิเบรต (ใช้สูตรมาตรฐาน DFRobot)");
@@ -633,7 +636,7 @@ void buildInfo() {
                                                                           : String("std"));
   infoLines[infoN++] = String(PH_BUFFER_HIGH, 2) + " slope " + (phCalAlk ? String(phSlopeAlk / PH_STD_SLOPE * 100, 1) + "%"
                                                                           : String("std"));
-  infoLines[infoN++] = adsOk ? "TDS: ADS1115 0ppm+" : "TDS: ESP32 35ppm+";
+  infoLines[infoN++] = adsOk ? "TDS: ADS1115 0ppm+" : tdsBiased() ? "TDS: ESP32+bias 0+" : "TDS: ESP32 35ppm+";
   if (calOtherAdc) infoLines[infoN++] = "TDS cal: other ADC!";
   infoLines[infoN++] = "TDS zero " + signedText(zeroMv, 2) + "mV";
   if (nPts == 0) infoLines[infoN++] = "TDS: standard values";
@@ -693,9 +696,9 @@ void startTdsStd(StdKind kind, float ref) {
 
 void startZero() {
   if (rawModeBlocked()) return;
-  if (!adsOk) {
-    Serial.println("ตั้งศูนย์ได้เฉพาะเมื่อต่อ ADS1115 (ADC ของ ESP32 อ่านใกล้ 0 V ไม่ได้)");
-    showMessage("Zero needs ADS1115", "ESP32 ADC can't", "read near 0 V", "", 3000);
+  if (!adsOk && !tdsBiased()) {
+    Serial.println("ตั้งศูนย์ได้เมื่อต่อ ADS1115 หรือตัวต้านทานยกระดับ (TDS_BIAS_OHM) เท่านั้น (ADC ของ ESP32 อ่านใกล้ 0 V ไม่ได้)");
+    showMessage("Zero needs ADS1115", "or 100k bias", "(ESP32 ADC can't", "read near 0 V)", 3500);
     return;
   }
   beginStd(SK_TDS_ZERO, 0);
@@ -780,9 +783,13 @@ void finishStd() {
   stdRaw = rawPpm(stdMv, stdT);
 
   if (stdKind == SK_TDS_ZERO) {
-    if (fabs(stdMv) > ZERO_MAX_MV) {
-      Serial.printf("ศูนย์ %.2f mV สูงเกินไป: หัววัดเปียกหรืออยู่ในน้ำ เช็ดให้แห้งแล้วลองใหม่\n", stdMv);
-      showMessage("Zero failed!", "A0 = " + String(stdMv, 1) + " mV", "Dry the probe and", "hold it in air", 5000);
+    if (!zeroOk(stdMv)) {
+      if (tdsBiased())
+        Serial.printf("ศูนย์ %.2f mV ห่างจากที่ควรเป็น (%.0f mV) เกินไป: หัววัดเปียก? หรือตรวจตัวต้านทานยกระดับ (TDS_BIAS_OHM = %.0f)\n",
+                      stdMv, biasMv(), TDS_BIAS_OHM);
+      else
+        Serial.printf("ศูนย์ %.2f mV สูงเกินไป: หัววัดเปียกหรืออยู่ในน้ำ เช็ดให้แห้งแล้วลองใหม่\n", stdMv);
+      showMessage("Zero failed!", "TDS = " + String(stdMv, 1) + " mV", "Dry the probe and", tdsBiased() ? "check bias resistor" : "hold it in air", 5000);
       return;
     }
     zeroMv = stdMv;
@@ -1061,8 +1068,8 @@ void handleState() {
   j += ",\"last\":" + (last.id > 0 ? readingJson(last.id, last.epoch, last.v, last.flags, last.wait, last.mv) : String("null"));
   j += ",\"raw_mode\":" + String(jbool(RAW_MODE));
   j += ",\"cal_ph\":" + String(jbool(phCalMid)) + ",\"cal_tds\":" + String(jbool(nPts > 0));
-  j += ",\"adc\":\"" + String(adsOk ? "ADS1115" : "ESP32") + "\"";
-  j += ",\"tds_min\":" + String(adsOk ? 0 : TDS_MIN_ESP);       // ต่ำกว่านี้วัดไม่ได้ (ESP32 ส่งมาเป็น 0)
+  j += ",\"adc\":\"" + String(adsOk ? "ADS1115" : tdsBiased() ? "ESP32+bias" : "ESP32") + "\"";
+  j += ",\"tds_min\":" + String(adsOk || tdsBiased() ? 0 : TDS_MIN_ESP);   // ต่ำกว่านี้วัดไม่ได้ (ESP32 ส่งมาเป็น 0)
   j += ",\"menu\":" + String(jbool(mode != M_LIVE && mode != M_MESSAGE));
   j += ",\"log_count\":" + String(logCount);
   j += ",\"time_set\":" + String(jbool(timeSet)) + "}";
@@ -1226,7 +1233,7 @@ void setup() {
   printCalInfo();
   printHelp();
   String tdsLine = calOtherAdc ? String("TDS cal other ADC!") : nPts ? "TDS: " + String(nPts) + " cal pts" : String("TDS: standard");
-  showMessage(adsOk ? "TDS ADS1115 0ppm+" : "TDS ESP32 35ppm+",
+  showMessage(adsOk ? "TDS ADS1115 0ppm+" : tdsBiased() ? "TDS ESP32+bias 0ppm+" : "TDS ESP32 35ppm+",
               phCalMid ? "pH: " + String(phPoints()) + " cal pts" : String("pH: standard"),
               tdsLine, "Hold GREEN = menu", 3500);
   drawLcd();

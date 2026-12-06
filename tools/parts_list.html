@@ -70,9 +70,10 @@
 <h3>1.4 อุปกรณ์เสริม: วัด TDS ละเอียด ±2% (ไม่บังคับ)</h3>
 <table>
   <tr><th class="c">#</th><th>อุปกรณ์</th><th>รุ่น / คุณสมบัติ</th><th class="c">จำนวน</th><th>ใช้ทำอะไร</th></tr>
-  <tr><td class="c">18</td><td>โมดูล ADS1115</td><td>ADC 16 บิต (GY-ADS1115)</td><td class="c">1</td><td>วัด TDS ได้ตั้งแต่ 0 ppm (โปรแกรมหลักและ tds_fine_ppm)</td></tr>
-  <tr><td class="c">19</td><td>น้ำยามาตรฐาน EC</td><td>1413 µS/cm (KCl) ±1%</td><td class="c">1 ขวด</td><td>ผสมเป็นน้ำยา 92–707 ppm</td></tr>
-  <tr><td class="c">20</td><td>หลอดฉีดยา 20 mL</td><td>พร้อมแก้วสะอาด 8 ใบ</td><td class="c">2</td><td>ตวงผสมน้ำยา 1:1 ให้เท่ากันพอดี</td></tr>
+  <tr><td class="c">18</td><td>โมดูล ADS1115 16 บิต</td><td>GY-ADS1115</td><td class="c">1</td><td>วัด TDS ได้ตั้งแต่ 0 ppm</td></tr>
+  <tr><td class="c">18.1</td><td>หรือ ตัวต้านทาน 100kΩ</td><td>ใช้แทนข้อ 18</td><td class="c">1</td><td>วัด TDS ได้ตั้งแต่ 0 ppm (ถูกกว่า)</td></tr>
+  <tr><td class="c">19</td><td>น้ำยามาตรฐาน EC</td><td>1413 µS/cm</td><td class="c">1 ขวด</td><td>ผสมเป็นน้ำยา 92–707 ppm</td></tr>
+  <tr><td class="c">20</td><td>หลอดฉีดยา 20 mL</td><td>+ แก้ว 8 ใบ</td><td class="c">2</td><td>ตวงผสมน้ำยา 1:1 ให้เท่ากันพอดี</td></tr>
 </table>
 
 <h2>2. ช่องที่ใช้บน ESP32</h2>
@@ -202,6 +203,7 @@
   <tr><td>2. คาลิเบรต 4 จุด</td><td>(TDS) Calibrate ทีละน้ำยา จากจางไปเข้ม: 92 → 182 → 359 → 707 ppm (ล้างหัววัดด้วยน้ำกลั่นก่อนทุกครั้ง)</td></tr>
   <tr><td>3. ตรวจ</td><td>(TDS) Check กับน้ำยาตรวจ 137, 271, 534 ppm ทุกค่าต้องได้ PASS (ผิดไม่เกิน 2%)</td></tr>
 </table>
+<p class="sub"><b>ไม่มี ADS1115:</b> ใช้ตัวต้านทาน 100kΩ ตัวเดียวแทนได้ (โปรแกรมหลัก) ขาหนึ่งเข้าราง + ซ้าย (3V3 ห้าม 5V) อีกขาเข้ารู d6 แล้วแก้ <b>TDS_BIAS_OHM = 100000</b> ใน config.h → Upload → ทำขั้นตอน 1–3 เหมือนกัน (รูปการต่อ: docs/wiring-tds-bias.png)</p>
 
 </body>
 </html>
