@@ -29,7 +29,8 @@ const FIELDS = [
   ['trust', '5. เชื่อใจการใช้น้ำมากขึ้นไหม'],
   ['completed', 'ตอบครบ'],
   ['durationSec', 'ใช้เวลา (วินาที)'],
-  ['device', 'อุปกรณ์']
+  ['device', 'อุปกรณ์'],
+  ['suggest', 'ข้อเสนอแนะ']
 ];
 
 function doPost(e) {
@@ -66,7 +67,7 @@ function submit_(rec) {
       if (k === 'submittedAt') return new Date();
       if (k === 'completed') return rec.completed === true;
       if (k === 'durationSec') return Number(rec.durationSec) || 0;
-      return clean_(rec[k]);
+      return clean_(rec[k], k === 'suggest' ? 500 : 120);
     });
     sh.appendRow(row);
     return json_({ ok: true });
@@ -108,13 +109,19 @@ function sheet_() {
     sh.getRange(1, 1, 1, FIELDS.length).setFontWeight('bold').setBackground('#d9f2fa');
     sh.getRange('B:B').setNumberFormat('dd/MM/yyyy HH:mm:ss');
     sh.setColumnWidths(1, FIELDS.length, 150);
+  } else if (sh.getLastColumn() < FIELDS.length) {
+    // แผ่นงานเก่าที่สร้างก่อนเพิ่มคอลัมน์ใหม่ (เช่น ข้อเสนอแนะ): เติมหัวตารางที่ขาด
+    const from = sh.getLastColumn() + 1;
+    const labels = FIELDS.slice(from - 1).map(([, label]) => label);
+    sh.getRange(1, from, 1, labels.length).setValues([labels]).setFontWeight('bold').setBackground('#d9f2fa');
+    sh.setColumnWidths(from, labels.length, 150);
   }
   return sh;
 }
 
 // ตัดช่องว่าง จำกัดความยาว และกันสูตรที่ขึ้นต้นด้วย = + - @
-function clean_(v) {
-  let s = String(v == null ? '' : v).trim().slice(0, 120);
+function clean_(v, max) {
+  let s = String(v == null ? '' : v).trim().slice(0, max || 120);
   if (/^[=+\-@]/.test(s)) s = "'" + s;
   return s;
 }

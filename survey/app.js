@@ -14,14 +14,14 @@
   // เวลาอ่านของแต่ละฉาก (วินาที) ใช้คุมจังหวะเรื่องเล่า
   const DUR = {
     info: 5.7, i1: 4.4, i2: 6.1, i3: 6.7, i4: 6.6, q1: 4.8, q2: 6.6, q3: 7.8,
-    r1: 4.5, r2: 7.5, r3: 6.8, r4: 6.5, r5: 5.6, r6: 8.5, q4: 7.2, q5: 6.5, thanks: 7.4, bye: 7.0
+    r1: 4.5, r2: 7.5, r3: 6.8, r4: 6.5, r5: 5.6, r6: 8.5, q4: 7.2, q5: 6.5, suggest: 5, thanks: 7.4, bye: 7.0
   };
 
   /* ---------------- สถานะ ---------------- */
   const newId = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
   let state;
   function resetState() {
-    state = { id: newId(), startedAt: Date.now(), name: "", surname: "", grade: "", room: "", answers: {}, submitted: false };
+    state = { id: newId(), startedAt: Date.now(), name: "", surname: "", grade: "", room: "", answers: {}, suggest: "", submitted: false };
   }
   resetState();
 
@@ -237,7 +237,8 @@
     q3: () => "reveal",
     reveal: () => "q4",
     q4: () => "q5",
-    q5: () => "thanks"
+    q5: () => "suggest",
+    suggest: () => "thanks"
   };
 
   function setMood(m) {
@@ -250,15 +251,15 @@
   }
 
   function updateChrome(id) {
-    const showBack = ["info", "q1", "q2", "q3", "q4", "q5"].includes(id);
+    const showBack = ["info", "q1", "q2", "q3", "q4", "q5", "suggest"].includes(id);
     backBtn.hidden = !showBack;
     const qi = Q_ORDER.indexOf(id);
-    const show = qi >= 0 || id === "thanks" || id === "bye";
+    const show = qi >= 0 || id === "suggest" || id === "thanks" || id === "bye";
     progress.classList.toggle("show", show);
     let done = 0;
     if (qi >= 0) done = qi;
     else if (id === "reveal") done = 3;
-    else if (id === "thanks") done = 5;
+    else if (id === "thanks" || id === "suggest") done = 5;
     else if (id === "bye") done = 1;
     $$("i", progress).forEach((el, i) => {
       el.classList.toggle("done", i < done);
@@ -532,6 +533,43 @@
     setTimeout(() => { choosing = false; next(); }, 700);
   }
 
+  /* ---------------- ข้อเสนอแนะ ---------------- */
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const ideaChips = $("#ideaChips");
+  const suggestBox = $("#fSuggest");
+  const suggestCount = $("#suggestCount");
+  ideaChips.innerHTML = (S.suggestIdeas || []).map((t) =>
+    `<button type="button" class="chip" role="checkbox" aria-checked="false" data-v="${esc(t)}">${esc(t)}</button>`).join("");
+  ideaChips.addEventListener("click", (e) => {
+    const c = e.target.closest(".chip");
+    if (!c) return;
+    Sound.sfx("tap");
+    c.setAttribute("aria-checked", c.getAttribute("aria-checked") === "true" ? "false" : "true");
+  });
+  const paintCount = () => { suggestCount.textContent = suggestBox.value.length + " / 500"; };
+  suggestBox.addEventListener("input", paintCount);
+  function composeSuggest() {
+    const picked = $$(".chip", ideaChips).filter((c) => c.getAttribute("aria-checked") === "true").map((c) => c.dataset.v);
+    const text = suggestBox.value.trim();
+    return [...picked, text].filter(Boolean).join(" / ").slice(0, 500);
+  }
+  function resetSuggest() {
+    suggestBox.value = ""; paintCount();
+    $$(".chip", ideaChips).forEach((c) => c.setAttribute("aria-checked", "false"));
+  }
+  $("#suggestSend").addEventListener("click", () => {
+    state.suggest = composeSuggest();
+    Sound.sfx("pick");
+    suggestBox.blur();
+    next();
+  });
+  $("#suggestSkip").addEventListener("click", () => {
+    state.suggest = "";
+    Sound.sfx("tap");
+    suggestBox.blur();
+    next();
+  });
+
   function restorePick(scene) {
     const key = scene.dataset.q, val = state.answers[key];
     $$(".opt", scene).forEach((o) => {
@@ -560,6 +598,7 @@
       drink: full ? a.drink || "" : "",
       safer: full ? a.safer || "" : "",
       trust: full ? a.trust || "" : "",
+      suggest: full ? state.suggest || "" : "",
       completed: full,
       durationSec: Math.round((Date.now() - state.startedAt) / 1000),
       device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "มือถือ/แท็บเล็ต" : "คอมพิวเตอร์"
@@ -594,7 +633,8 @@
     nameEl.textContent = state.name ? " " + state.name : "";
     if (kind === "thanks") {
       $("#recap").innerHTML = ["clean", "drink", "safer", "trust"].map((k) =>
-        `<li><span>${S.questions[k].short}</span><b>${state.answers[k] || "-"}</b></li>`).join("");
+        `<li><span>${S.questions[k].short}</span><b>${state.answers[k] || "-"}</b></li>`).join("") +
+        (state.suggest ? `<li class="wide"><span>ข้อเสนอแนะ</span><b>${esc(state.suggest)}</b></li>` : "");
     }
     const setStatus = (cls, text) => {
       statusEl.className = "save-status " + cls;
@@ -652,6 +692,7 @@
     resetState();
     form.reset();
     $$(".chip", chips).forEach((x) => x.setAttribute("aria-checked", "false"));
+    resetSuggest();
     validate();
     $$(".opt").forEach((o) => o.classList.remove("picked", "dim"));
     history.length = 0;

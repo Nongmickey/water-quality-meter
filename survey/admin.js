@@ -132,7 +132,33 @@
     }).join("");
     $("#byDayLabels").innerHTML = days.map((d) => `<span>${d.getDate()}/${d.getMonth() + 1}</span>`).join("");
 
+    renderSuggest(done);
     renderTable(freshIds || new Set());
+  }
+
+  /* ---------------- ข้อเสนอแนะ ---------------- */
+  let sugAll = false;
+  const IDEAS = S.suggestIdeas || [];
+  const splitSuggest = (txt) => {
+    const parts = String(txt || "").split(" / ").map((x) => x.trim()).filter(Boolean);
+    return { ideas: parts.filter((p) => IDEAS.includes(p)), text: parts.filter((p) => !IDEAS.includes(p)).join(" / ") };
+  };
+  function renderSuggest(done) {
+    const withSug = rows.filter((r) => String(r.suggest || "").trim());
+    $("#sugSub").textContent = done.length
+      ? `ให้ข้อเสนอแนะ ${fmt.format(withSug.length)} คน จากผู้ตอบครบ ${fmt.format(done.length)} คน (${pct(withSug.length, done.length)}%)`
+      : "ยังไม่มีคำตอบ";
+    const m = new Map(IDEAS.map((i) => [i, 0]));
+    withSug.forEach((r) => splitSuggest(r.suggest).ideas.forEach((i) => m.set(i, m.get(i) + 1)));
+    $("#sugIdeas").innerHTML = bars(m);
+    const texts = withSug.map((r) => ({ r, text: splitSuggest(r.suggest).text })).filter((x) => x.text);
+    $("#sugCount").textContent = texts.length ? `(${fmt.format(texts.length)})` : "";
+    const view = sugAll ? texts : texts.slice(0, 6);
+    $("#sugList").innerHTML = view.length ? view.map(({ r, text }) => `<li><q>${esc(text)}</q>
+      <div class="who">${esc(r.name)} ${esc(r.surname)} · ${esc(r.grade)}${r.room ? "/" + esc(r.room) : ""}${r.t ? " · " + r.t.toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""}</div></li>`).join("")
+      : '<li class="empty" style="background:none;padding:0">ยังไม่มีข้อความ</li>';
+    $("#sugMore").hidden = texts.length <= 6;
+    $("#sugMore").textContent = sugAll ? "ย่อ" : `ดูทั้งหมด (${fmt.format(texts.length)})`;
   }
 
   function bars(map) {
@@ -150,7 +176,7 @@
 
   function renderTable(freshIds) {
     const q = $("#search").value.trim().toLowerCase();
-    const list = q ? rows.filter((r) => [r.name, r.surname, r.grade, r.room].join(" ").toLowerCase().includes(q)) : rows;
+    const list = q ? rows.filter((r) => [r.name, r.surname, r.grade, r.room, r.suggest].join(" ").toLowerCase().includes(q)) : rows;
     $("#tblSub").textContent = q ? `พบ ${fmt.format(list.length)} รายการ` : "ใหม่สุดอยู่บน";
     const view = list.slice(0, shown);
     $("#tbody").innerHTML = view.length ? view.map((r, i) => `
@@ -161,9 +187,10 @@
         <td>${esc(r.grade)}${r.room ? "/" + esc(r.room) : ""}</td>
         <td>${esc(r.used || "-")}</td><td>${esc(r.clean || "-")}</td><td>${esc(r.drink || "-")}</td>
         <td>${esc(r.safer || "-")}</td><td>${esc(r.trust || "-")}</td>
+        <td class="sug">${esc(r.suggest || "-")}</td>
         <td>${r.completed ? '<span class="tag ok">ตอบครบ</span>' : '<span class="tag end">จบที่ข้อ 1</span>'}</td>
         <td class="num">${r.durationSec ? r.durationSec + " วิ" : "-"}</td>
-      </tr>`).join("") : '<tr><td colspan="11" class="empty">ยังไม่มีคำตอบ</td></tr>';
+      </tr>`).join("") : '<tr><td colspan="12" class="empty">ยังไม่มีคำตอบ</td></tr>';
     $("#moreBtn").hidden = list.length <= shown;
   }
 
@@ -171,7 +198,7 @@
   function downloadCsv() {
     const cols = [["submittedAt", "เวลาส่ง"], ["name", "ชื่อ"], ["surname", "นามสกุล"], ["grade", "ชั้น"], ["room", "ห้อง"]]
       .concat(Object.entries(S.questions).map(([k, q]) => [k, q.no + ". " + q.short]))
-      .concat([["completed", "ตอบครบ"], ["durationSec", "ใช้เวลา (วินาที)"], ["device", "อุปกรณ์"]]);
+      .concat([["suggest", "ข้อเสนอแนะ"], ["completed", "ตอบครบ"], ["durationSec", "ใช้เวลา (วินาที)"], ["device", "อุปกรณ์"]]);
     const cell = (v) => { const s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const lines = [cols.map((c) => cell(c[1])).join(",")].concat(rows.map((r) => cols.map(([k]) => {
       if (k === "submittedAt") return cell(r.t ? r.t.toLocaleString("th-TH") : "");
@@ -248,6 +275,7 @@
   });
   $("#refreshBtn").addEventListener("click", () => refresh(true));
   $("#csvBtn").addEventListener("click", downloadCsv);
+  $("#sugMore").addEventListener("click", () => { sugAll = !sugAll; renderSuggest(rows.filter((r) => r.completed)); });
   $("#logoutBtn").addEventListener("click", () => logout());
   $("#autoRefresh").addEventListener("change", startAuto);
   $("#search").addEventListener("input", () => { shown = 30; renderTable(new Set()); });

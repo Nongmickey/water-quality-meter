@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Kanit:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body data-mood="calm">
 
@@ -402,9 +402,37 @@
       </svg>
     </div>
     <div class="q-body">
-      <p class="q-num">คำถามสุดท้าย <span>5 / 5</span></p>
+      <p class="q-num">คำถามที่ 5 <span>/ 5</span></p>
       <h2 class="q-title">คุณมีความเชื่อใจ ในการใช้น้ำ<br>ในโรงเรียนมากขึ้นหรือไม่?</h2>
       <div class="options levels" data-q="trust"></div>
+    </div>
+  </section>
+
+  <!-- ============ ข้อเสนอแนะ (ไม่บังคับ) ============ -->
+  <section class="scene q suggest" data-scene="suggest" data-mood="bright" data-voice="suggest">
+    <div class="q-visual idea-art" aria-hidden="true">
+      <svg viewBox="0 0 220 170">
+        <circle cx="110" cy="85" r="70" fill="#2b9bf4" fill-opacity=".1"/>
+        <path class="bubble" d="M58 40h104a18 18 0 0 1 18 18v42a18 18 0 0 1-18 18H104l-26 22v-22H58a18 18 0 0 1-18-18V58a18 18 0 0 1 18-18z" fill="#fff"/>
+        <g class="dots"><circle cx="86" cy="79" r="7" fill="#2bb5e6"/><circle cx="110" cy="79" r="7" fill="#2bb5e6"/><circle cx="134" cy="79" r="7" fill="#2bb5e6"/></g>
+      </svg>
+    </div>
+    <div class="q-body">
+      <p class="q-num">ข้อเสนอแนะ <span>ไม่บังคับ</span></p>
+      <h2 class="q-title">มีอะไรที่อยากให้เรา<br>ปรับปรุง แก้ไขไหม?</h2>
+      <div class="chips idea-chips" id="ideaChips" aria-label="แตะเพื่อเพิ่มข้อเสนอแนะ"></div>
+      <label class="field suggest-field">
+        <span class="sr-only">ข้อเสนอแนะ</span>
+        <textarea id="fSuggest" maxlength="500" rows="4" placeholder="พิมพ์ได้เลย หรือแตะหัวข้อด้านบน"></textarea>
+        <small class="count" id="suggestCount">0 / 500</small>
+      </label>
+      <div class="suggest-actions">
+        <button class="btn primary big" id="suggestSend" type="button">
+          ส่งคำตอบ
+          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h14m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="btn ghost" id="suggestSkip" type="button">ข้าม ไม่มีข้อเสนอแนะ</button>
+      </div>
     </div>
   </section>
 
@@ -456,6 +484,6 @@
 
 <script src="config.js"></script>
 <script src="questions.js"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
