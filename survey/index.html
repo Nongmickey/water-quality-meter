@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>เรื่องเล่าของน้ำ · แบบสอบถามความพึงพอใจในการใช้น้ำในโรงเรียน</title>
+  <meta name="description" content="แบบสอบถามความพึงพอใจในการใช้น้ำในโรงเรียน ใช้เวลาไม่ถึง 2 นาที">
+  <meta name="theme-color" content="#0a9cc0">
+  <meta property="og:title" content="เรื่องเล่าของน้ำ · แบบสอบถามการใช้น้ำในโรงเรียน">
+  <meta property="og:description" content="5 คำถาม ไม่ถึง 2 นาที ช่วยกันบอกเราว่าน้ำในโรงเรียนเป็นอย่างไร">
+  <meta property="og:image" content="assets/img/tank.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4C22 20 12 31 12 42a20 20 0 0 0 40 0C52 31 42 20 32 4z' fill='%230a9cc0'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Kanit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-mood="calm">
+
+<!-- ภาพเชื้อโรคที่ใช้ซ้ำ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="germ" viewBox="-30 -30 60 60">
+      <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+        <path d="M13 0H21M9.2 9.2l5.6 5.6M0 13v8M-9.2 9.2l-5.6 5.6M-13 0h-8M-9.2-9.2l-5.6-5.6M0-13v-8M9.2-9.2l5.6-5.6"/>
+      </g>
+      <g fill="currentColor">
+        <circle cx="23" cy="0" r="3"/><circle cx="16.3" cy="16.3" r="3"/><circle cx="0" cy="23" r="3"/><circle cx="-16.3" cy="16.3" r="3"/>
+        <circle cx="-23" cy="0" r="3"/><circle cx="-16.3" cy="-16.3" r="3"/><circle cx="0" cy="-23" r="3"/><circle cx="16.3" cy="-16.3" r="3"/>
+      </g>
+      <circle r="15" fill="currentColor"/>
+      <circle cx="-5" cy="-4" r="3.6" fill="#000" fill-opacity=".35"/>
+      <circle cx="5" cy="5" r="2.6" fill="#000" fill-opacity=".35"/>
+      <circle cx="4.5" cy="-6" r="1.8" fill="#000" fill-opacity=".3"/>
+    </symbol>
+    <symbol id="bacillus" viewBox="-40 -20 80 40">
+      <path d="M22 0c5-6 9 6 14 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M-22 0c-5 6-9-6-14 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <rect x="-22" y="-9" width="44" height="18" rx="9" fill="currentColor"/>
+      <circle cx="-8" cy="-1" r="2.6" fill="#000" fill-opacity=".3"/>
+      <circle cx="7" cy="2" r="2" fill="#000" fill-opacity=".3"/>
+    </symbol>
+    <symbol id="drop" viewBox="0 0 24 32">
+      <path d="M12 1C8 8 2 14 2 20.5a10 10 0 0 0 20 0C22 14 16 8 12 1z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="ambient" aria-hidden="true"></div>
+
+<main class="stage" id="stage">
+  <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+
+  <svg class="waves" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+    <path class="wave w1" d="M0 60c100-30 200-30 300 0s200 30 300 0 200-30 300 0 200 30 300 0 200-30 300 0 200 30 300 0V120H0z"/>
+    <path class="wave w2" d="M0 70c100-24 200-24 300 0s200 24 300 0 200-24 300 0 200 24 300 0 200-24 300 0 200 24 300 0V120H0z"/>
+  </svg>
+
+  <!-- แถบบน -->
+  <header class="topbar">
+    <button class="icon-btn back" id="backBtn" type="button" aria-label="ย้อนกลับ" hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="progress" id="progress" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <button class="icon-btn sound" id="soundBtn" type="button" aria-label="ปิดเสียง" aria-pressed="true">
+      <svg class="on" viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="off" viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <!-- ============ หน้าปก ============ -->
+  <section class="scene cover is-active" data-scene="cover" data-mood="calm">
+    <div class="cover-art" aria-hidden="true">
+      <svg viewBox="0 0 220 260" class="big-drop">
+        <defs>
+          <clipPath id="dropClip"><path d="M110 8C78 62 26 112 26 160a84 84 0 0 0 168 0c0-48-52-98-84-152z"/></clipPath>
+          <linearGradient id="dropWater" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#5fd0ea"/><stop offset="1" stop-color="#0a86b0"/>
+          </linearGradient>
+        </defs>
+        <path d="M110 8C78 62 26 112 26 160a84 84 0 0 0 168 0c0-48-52-98-84-152z" fill="#ffffff" fill-opacity=".55"/>
+        <g clip-path="url(#dropClip)">
+          <g class="drop-fill">
+            <path class="drop-wave a" d="M-220 120c37-14 73-14 110 0s73 14 110 0 73-14 110 0 73 14 110 0V280H-220z" fill="url(#dropWater)"/>
+            <path class="drop-wave b" d="M-220 128c37-10 73-10 110 0s73 10 110 0 73-10 110 0 73 10 110 0V280H-220z" fill="#0a7ea6" fill-opacity=".45"/>
+          </g>
+          <circle class="bub" cx="80" cy="220" r="5" fill="#fff" fill-opacity=".6"/>
+          <circle class="bub d2" cx="130" cy="230" r="3.5" fill="#fff" fill-opacity=".6"/>
+          <circle class="bub d3" cx="105" cy="236" r="4" fill="#fff" fill-opacity=".6"/>
+        </g>
+        <path d="M110 8C78 62 26 112 26 160a84 84 0 0 0 168 0c0-48-52-98-84-152z" fill="none" stroke="#0b2b3a" stroke-opacity=".12" stroke-width="3"/>
+        <path d="M62 150c0-20 12-40 26-58" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-opacity=".8"/>
+      </svg>
+    </div>
+    <div class="cover-text">
+      <p class="kicker"><span class="dot"></span>แบบสอบถาม · ไม่ถึง 2 นาที</p>
+      <h1 class="display">เรื่องเล่าของน้ำ<br><span>ในโรงเรียนเรา</span></h1>
+      <p class="lead">แบบสอบถามความพึงพอใจในการใช้น้ำในโรงเรียน เล่าเป็นเรื่องสั้นๆ พร้อมเสียงบรรยาย</p>
+      <button class="btn primary big" id="startBtn" type="button">
+        เริ่มเลย
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h14m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <p class="hint">🎧 เปิดเสียงเพื่อฟังเรื่องเล่า (กดปุ่มลำโพงมุมขวาบนเพื่อปิดได้)</p>
+    </div>
+  </section>
+
+  <!-- ============ ข้อมูลผู้ตอบ ============ -->
+  <section class="scene info" data-scene="info" data-mood="calm" data-voice="info">
+    <div class="scene-head">
+      <p class="kicker"><span class="dot"></span>ก่อนเริ่ม</p>
+      <h2 class="title">ขอรู้จักคุณ<br>สักนิด</h2>
+    </div>
+    <form class="card form" id="infoForm" novalidate autocomplete="off">
+      <div class="row2">
+        <label class="field">
+          <span>ชื่อ</span>
+          <input name="name" id="fName" type="text" maxlength="60" placeholder="ชื่อจริง" required>
+        </label>
+        <label class="field">
+          <span>นามสกุล</span>
+          <input name="surname" id="fSurname" type="text" maxlength="60" placeholder="นามสกุล" required>
+        </label>
+      </div>
+      <fieldset class="field">
+        <legend>ชั้น</legend>
+        <div class="chips" id="gradeChips" role="radiogroup" aria-label="ชั้น"></div>
+      </fieldset>
+      <label class="field room">
+        <span>ห้อง <em>(ถ้ามี)</em></span>
+        <input name="room" id="fRoom" type="text" inputmode="numeric" maxlength="6" placeholder="เช่น 2">
+      </label>
+      <button class="btn primary big" id="infoNext" type="submit" disabled>
+        ไปต่อ
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h14m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <p class="fine">ข้อมูลนี้ใช้เพื่อการศึกษาในโครงงานเท่านั้น</p>
+    </form>
+  </section>
+
+  <!-- ============ เรื่องเล่า: เปิดเรื่อง ============ -->
+  <section class="scene story" data-scene="intro" data-mood="calm">
+    <div class="story-bars"></div>
+    <div class="beat" data-voice="i1" data-mood="calm">
+      <div class="photo kb kb-a"><img src="assets/img/sink.jpg" alt="อ่างล้างมือและก๊อกน้ำในโรงเรียน"></div>
+      <div class="shade"></div>
+      <div class="caption"><p class="tag">ทุกวัน</p><h3>ทุกวันที่โรงเรียน เราใช้น้ำกันจนเคยชิน</h3></div>
+    </div>
+    <div class="beat" data-voice="i2" data-mood="calm">
+      <div class="photo kb kb-b"><img src="assets/img/tank.jpg" alt="เติมน้ำจากถังกรองน้ำใส่ขวด"></div>
+      <div class="shade"></div>
+      <div class="caption"><p class="tag">โดยไม่ทันคิด</p><h3>ล้างมือ ล้างหน้า เติมน้ำใส่ขวด แล้วยกดื่ม โดยไม่ทันได้คิด</h3></div>
+    </div>
+    <div class="beat" data-voice="i3" data-mood="calm">
+      <div class="photo kb kb-c"><img src="assets/img/bluetank.jpg" alt="จุดกดน้ำดื่มข้างถังน้ำสีน้ำเงิน"></div>
+      <div class="shade"></div>
+      <div class="caption">
+        <p class="tag">แบบสอบถามนี้</p>
+        <h3>ทำขึ้นเพื่อเก็บข้อมูล ความพึงพอใจในการใช้น้ำในโรงเรียน</h3>
+      </div>
+    </div>
+    <div class="beat beat-art" data-voice="i4" data-mood="calm">
+      <div class="five-drops" aria-hidden="true">
+        <span style="--i:0"><svg viewBox="0 0 24 32"><use href="#drop"/></svg><b>1</b></span>
+        <span style="--i:1"><svg viewBox="0 0 24 32"><use href="#drop"/></svg><b>2</b></span>
+        <span style="--i:2"><svg viewBox="0 0 24 32"><use href="#drop"/></svg><b>3</b></span>
+        <span style="--i:3"><svg viewBox="0 0 24 32"><use href="#drop"/></svg><b>4</b></span>
+        <span style="--i:4"><svg viewBox="0 0 24 32"><use href="#drop"/></svg><b>5</b></span>
+      </div>
+      <div class="clock" aria-hidden="true">
+        <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="8"/><circle class="clock-arc" cx="40" cy="40" r="34" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" pathLength="100" transform="rotate(-90 40 40)"/></svg>
+        <strong>&lt; 2<small>นาที</small></strong>
+      </div>
+      <div class="caption on-art"><p class="tag">ง่ายมาก</p><h3>มีแค่ 5 คำถาม ใช้เวลาไม่ถึง 2 นาที ตอบตามที่รู้สึกจริงๆ ได้เลย</h3></div>
+    </div>
+    <button class="tap-zone prev" type="button" aria-label="ย้อนภาพ"></button>
+    <button class="tap-zone next" type="button" aria-label="ภาพถัดไป"></button>
+    <div class="story-foot">
+      <button class="btn glass story-next" type="button">ถัดไป
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ คำถามที่ 1 ============ -->
+  <section class="scene q" data-scene="q1" data-mood="calm" data-voice="q1" data-q="used">
+    <div class="q-visual polaroids" aria-hidden="true">
+      <figure class="pol p1"><img src="assets/img/tank.jpg" alt=""><figcaption>ถังกรอง</figcaption></figure>
+      <figure class="pol p3"><img src="assets/img/bluetank.jpg" alt=""><figcaption>จุดกดน้ำ</figcaption></figure>
+      <figure class="pol p2"><img src="assets/img/sink.jpg" alt=""><figcaption>ก๊อกน้ำ</figcaption>
+        <span class="drip"></span><span class="ripple"></span>
+      </figure>
+    </div>
+    <div class="q-body">
+      <p class="q-num">คำถามที่ 1 <span>/ 5</span></p>
+      <h2 class="q-title">คุณเคยใช้น้ำ บริเวณต่างๆ<br>ของโรงเรียนไหม?</h2>
+      <div class="options yesno" data-q="used"></div>
+    </div>
+  </section>
+
+  <!-- ============ คำถามที่ 2 (บรรยากาศน่ากลัว) ============ -->
+  <section class="scene q scary" data-scene="q2" data-mood="dark" data-voice="q2" data-q="clean">
+    <div class="q-visual glass-wrap" aria-hidden="true">
+      <svg viewBox="0 0 260 320" class="glass">
+        <defs>
+          <clipPath id="glassIn"><path d="M60 42h140l-16 238q-1 8-9 8H85q-8 0-9-8z"/></clipPath>
+          <linearGradient id="murk" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3c5a46"/><stop offset="1" stop-color="#101c15"/>
+          </linearGradient>
+          <radialGradient id="glow" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#9be15d" stop-opacity=".35"/><stop offset="1" stop-color="#9be15d" stop-opacity="0"/></radialGradient>
+          <clipPath id="lensClip"><circle r="40"/></clipPath>
+        </defs>
+        <ellipse cx="130" cy="300" rx="86" ry="10" fill="#000" fill-opacity=".45"/>
+        <g clip-path="url(#glassIn)">
+          <g class="murk-water">
+            <path class="mw a" d="M-260 92c43-12 87-12 130 0s87 12 130 0 87-12 130 0 87 12 130 0V330H-260z" fill="url(#murk)"/>
+            <path class="mw b" d="M-260 98c43-8 87-8 130 0s87 8 130 0 87-8 130 0 87 8 130 0V330H-260z" fill="#0b1510" fill-opacity=".5"/>
+          </g>
+          <rect x="0" y="80" width="260" height="240" fill="url(#glow)"/>
+          <g class="specks" fill="#b9c98a">
+            <circle cx="92" cy="140" r="1.8"/><circle cx="150" cy="170" r="1.4"/><circle cx="120" cy="210" r="2"/><circle cx="170" cy="240" r="1.5"/>
+            <circle cx="100" cy="255" r="1.6"/><circle cx="140" cy="125" r="1.3"/><circle cx="180" cy="150" r="1.7"/><circle cx="84" cy="190" r="1.2"/>
+          </g>
+          <g class="germs" style="color:#8fd14f">
+            <g transform="translate(100 150)"><g class="wig w1"><use href="#germ" x="-13" y="-13" width="26" height="26"/></g></g>
+            <g transform="translate(160 200)" style="color:#c38bff"><g class="wig w2"><use href="#germ" x="-11" y="-11" width="22" height="22"/></g></g>
+            <g transform="translate(122 250)"><g class="wig w3"><use href="#bacillus" x="-18" y="-9" width="36" height="18"/></g></g>
+            <g transform="translate(175 130)" style="color:#e2d35a"><g class="wig w4"><use href="#bacillus" x="-14" y="-7" width="28" height="14"/></g></g>
+            <g transform="translate(90 225)" style="color:#c38bff"><g class="wig w5"><use href="#germ" x="-9" y="-9" width="18" height="18"/></g></g>
+            <g transform="translate(145 160)"><g class="wig w6"><use href="#germ" x="-8" y="-8" width="16" height="16"/></g></g>
+          </g>
+        </g>
+        <path d="M54 34h152l-17 248q-1 14-15 14H86q-14 0-15-14z" fill="none" stroke="#d8e6dd" stroke-opacity=".55" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M70 60l12 200" stroke="#fff" stroke-opacity=".14" stroke-width="8" stroke-linecap="round"/>
+        <!-- แว่นขยาย -->
+        <g class="lens">
+          <g clip-path="url(#lensClip)">
+            <circle r="40" fill="#18301f" fill-opacity=".92"/>
+            <g style="color:#9be15d"><g class="wig w2"><use href="#germ" x="-34" y="-22" width="34" height="34"/></g></g>
+            <g style="color:#c38bff"><g class="wig w4"><use href="#bacillus" x="2" y="2" width="40" height="20"/></g></g>
+            <g style="color:#e2d35a"><g class="wig w1"><use href="#germ" x="6" y="-30" width="20" height="20"/></g></g>
+          </g>
+          <circle r="40" fill="none" stroke="#e6efe9" stroke-width="5"/>
+          <path d="M28 28l30 30" stroke="#e6efe9" stroke-width="10" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+    <div class="q-body">
+      <p class="q-num">คำถามที่ 2 <span>/ 5</span></p>
+      <p class="eerie" data-text="น้ำที่ดูใส… อาจมีสิ่งที่ตาเรามองไม่เห็น">น้ำที่ดูใส… อาจมีสิ่งที่ตาเรามองไม่เห็น</p>
+      <h2 class="q-title">แล้วคุณคิดว่าน้ำในโรงเรียน<br>สะอาดแค่ไหน?</h2>
+      <div class="options levels" data-q="clean"></div>
+    </div>
+  </section>
+
+  <!-- ============ คำถามที่ 3 (น่ากลัวขึ้น) ============ -->
+  <section class="scene q scary" data-scene="q3" data-mood="dark" data-voice="q3" data-q="drink">
+    <div class="q-visual creep" aria-hidden="true">
+      <div class="creep-photo"><img src="assets/img/tank.jpg" alt=""></div>
+      <div class="creep-grain"></div>
+      <span class="warn w-a">แบคทีเรีย?</span>
+      <span class="warn w-b">ตะกอน?</span>
+      <span class="warn w-c">สารปนเปื้อน?</span>
+      <div class="scope">
+        <svg viewBox="-50 -50 100 100">
+          <circle r="50" fill="#0f2416"/>
+          <g style="color:#9be15d"><g class="wig w1"><use href="#germ" x="-34" y="-30" width="30" height="30"/></g></g>
+          <g style="color:#c38bff"><g class="wig w3"><use href="#bacillus" x="-6" y="-4" width="40" height="20"/></g></g>
+          <g style="color:#e2d35a"><g class="wig w5"><use href="#germ" x="-28" y="10" width="22" height="22"/></g></g>
+          <g style="color:#9be15d"><g class="wig w2"><use href="#bacillus" x="6" y="-34" width="26" height="13"/></g></g>
+        </svg>
+      </div>
+    </div>
+    <div class="q-body">
+      <p class="q-num">คำถามที่ 3 <span>/ 5</span></p>
+      <p class="eerie" data-text="ยิ่งเป็นน้ำกรอง ที่เราดื่มกันทุกวัน…">ยิ่งเป็นน้ำกรอง ที่เราดื่มกันทุกวัน…</p>
+      <h2 class="q-title">คุณคิดว่ามันสะอาดมากพอ<br>ที่คุณจะกล้าดื่มไหม?</h2>
+      <div class="options levels" data-q="drink"></div>
+    </div>
+  </section>
+
+  <!-- ============ เรื่องเล่า: เปิดเผยผลตรวจ ============ -->
+  <section class="scene story reveal" data-scene="reveal" data-mood="dark">
+    <div class="story-bars"></div>
+
+    <div class="beat beat-art r1" data-voice="r1" data-mood="dark">
+      <div class="r1-field" aria-hidden="true">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+          <g style="color:#8fd14f">
+            <g transform="translate(60 70)"><g class="wig w1 fade f1"><use href="#germ" x="-16" y="-16" width="32" height="32"/></g></g>
+            <g transform="translate(220 110)" style="color:#c38bff"><g class="wig w2 fade f2"><use href="#germ" x="-20" y="-20" width="40" height="40"/></g></g>
+            <g transform="translate(140 170)"><g class="wig w3 fade f3"><use href="#bacillus" x="-24" y="-12" width="48" height="24"/></g></g>
+            <g transform="translate(70 240)" style="color:#e2d35a"><g class="wig w4 fade f4"><use href="#germ" x="-14" y="-14" width="28" height="28"/></g></g>
+            <g transform="translate(240 280)"><g class="wig w5 fade f5"><use href="#bacillus" x="-20" y="-10" width="40" height="20"/></g></g>
+            <g transform="translate(150 330)" style="color:#c38bff"><g class="wig w6 fade f6"><use href="#germ" x="-18" y="-18" width="36" height="36"/></g></g>
+          </g>
+        </svg>
+        <div class="beam"></div>
+      </div>
+      <div class="caption on-art center"><p class="tag red">แต่…</p><h3>ความจริงเป็นอย่างไร?<br><span class="soft">เราไม่อยากให้ใครต้องเดา</span></h3></div>
+    </div>
+
+    <div class="beat beat-art r2" data-voice="r2" data-mood="bright">
+      <div class="cup-grid" aria-hidden="true">
+        <figure style="--i:0"><img src="assets/img/cup1.jpg" alt=""><figcaption>จุด 1</figcaption></figure>
+        <figure style="--i:1"><img src="assets/img/cup2.jpg" alt=""><figcaption>จุด 2</figcaption></figure>
+        <figure style="--i:2"><img src="assets/img/cup3.jpg" alt=""><figcaption>จุด 3</figcaption></figure>
+        <figure style="--i:3"><img src="assets/img/cup4.jpg" alt=""><figcaption>จุด 4</figcaption></figure>
+        <figure style="--i:4"><img src="assets/img/cup5.jpg" alt=""><figcaption>จุด 5</figcaption></figure>
+        <figure style="--i:5"><img src="assets/img/cup6.jpg" alt=""><figcaption>จุด 6</figcaption></figure>
+      </div>
+      <div class="caption on-art"><p class="tag green">เราจึงลงมือตรวจ</p><h3>สร้างเครื่องวัดคุณภาพน้ำ แล้วเก็บตัวอย่างจาก 6 จุดทั่วโรงเรียน</h3></div>
+    </div>
+
+    <div class="beat beat-art r3" data-voice="r3" data-mood="bright">
+      <div class="gauges" id="gauges" aria-hidden="true"></div>
+      <div class="caption on-art"><p class="tag green">วัด 3 ค่า</p><h3>ความเป็นกรด-ด่าง (pH) · สารที่ละลายในน้ำ (TDS) · อุณหภูมิ</h3></div>
+    </div>
+
+    <div class="beat beat-art r4" data-voice="r4" data-mood="bright">
+      <div class="device" aria-hidden="true">
+        <div class="device-bar"><i></i><i></i><i></i><span>ห้องตรวจน้ำ AI</span></div>
+        <div class="device-screen">
+          <img src="assets/img/ailab.jpg" alt="">
+          <div class="scanline"></div>
+        </div>
+        <ul class="checks">
+          <li style="--i:0">pH</li><li style="--i:1">TDS</li><li style="--i:2">อุณหภูมิ</li><li style="--i:3">เทียบเกณฑ์มาตรฐาน</li>
+        </ul>
+      </div>
+      <div class="caption on-art"><p class="tag green">AI วิเคราะห์</p><h3>แล้วให้ AI ตรวจสอบ และวิเคราะห์ผล อย่างละเอียด เทียบกับเกณฑ์มาตรฐาน</h3></div>
+    </div>
+
+    <div class="beat beat-art r5" data-voice="r5" data-mood="bright">
+      <div class="scores" aria-hidden="true">
+        <div class="avg">
+          <span class="avg-num" data-count="88">0</span><span class="avg-of">/100</span>
+          <p>คะแนนเฉลี่ย 6 จุด</p>
+        </div>
+        <div class="rings" id="rings"></div>
+      </div>
+      <div class="caption on-art"><p class="tag green">ผลการตรวจ</p><h3>ทั้ง 6 จุด ได้คะแนนเฉลี่ย 88 จาก 100</h3></div>
+    </div>
+
+    <div class="beat beat-art r6" data-voice="r6" data-mood="bright">
+      <div class="verdict" aria-hidden="true">
+        <span class="ring-pulse"></span><span class="ring-pulse d2"></span>
+        <svg viewBox="0 0 120 150" class="verdict-drop">
+          <path d="M60 4C44 30 10 60 10 92a50 50 0 0 0 100 0C110 60 76 30 60 4z" fill="#00a86b"/>
+          <path d="M36 92l16 16 32-34" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" class="tick" pathLength="100"/>
+        </svg>
+      </div>
+      <div class="caption on-art center">
+        <p class="tag green">สรุปผล</p>
+        <h3>น้ำในโรงเรียนของเรา<br>มีคุณภาพดีมาก</h3>
+        <p class="verdict-sub">และปลอดภัยสำหรับการอุปโภคบริโภค</p>
+        <p class="footnote">* ประเมินจากค่า pH, TDS และอุณหภูมิ ที่วัดด้วยเครื่องวัดของโครงงาน เมื่อ 15 ธ.ค.</p>
+      </div>
+    </div>
+
+    <button class="tap-zone prev" type="button" aria-label="ย้อนภาพ"></button>
+    <button class="tap-zone next" type="button" aria-label="ภาพถัดไป"></button>
+    <div class="story-foot">
+      <button class="btn glass story-next" type="button">ถัดไป
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ คำถามที่ 4 ============ -->
+  <section class="scene q" data-scene="q4" data-mood="bright" data-voice="q4" data-q="safer">
+    <div class="q-visual shield-art" aria-hidden="true">
+      <svg viewBox="0 0 220 200">
+        <g class="sparkles" fill="#2b9bf4">
+          <path d="M30 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+          <path d="M190 60l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+          <path d="M175 160l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+        </g>
+        <path class="shield" d="M110 18l64 22v46c0 44-28 78-64 94-36-16-64-50-64-94V40z" fill="#00a86b"/>
+        <path d="M110 18l64 22v46c0 44-28 78-64 94z" fill="#000" fill-opacity=".08"/>
+        <path d="M110 58C100 74 84 88 84 104a26 26 0 0 0 52 0c0-16-16-30-26-46z" fill="#fff"/>
+        <path d="M98 104l9 9 17-18" fill="none" stroke="#00a86b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" class="tick" pathLength="100"/>
+      </svg>
+    </div>
+    <div class="q-body">
+      <p class="q-num">คำถามที่ 4 <span>/ 5</span></p>
+      <p class="q-lead">เมื่อรู้ผลแล้ว ตอนนี้คุณคิดว่า…</p>
+      <h2 class="q-title">น้ำที่ผ่านการวัดแล้ว<br>ปลอดภัยขึ้นหรือไม่?</h2>
+      <div class="options levels" data-q="safer"></div>
+    </div>
+  </section>
+
+  <!-- ============ คำถามที่ 5 ============ -->
+  <section class="scene q" data-scene="q5" data-mood="bright" data-voice="q5" data-q="trust">
+    <div class="q-visual heart-art" aria-hidden="true">
+      <svg viewBox="0 0 220 200">
+        <circle cx="110" cy="100" r="78" fill="#2b9bf4" fill-opacity=".1"/>
+        <circle cx="110" cy="100" r="56" fill="#2b9bf4" fill-opacity=".12"/>
+        <path class="heart" d="M110 150s-48-28-48-62c0-16 12-28 27-28 10 0 17 5 21 12 4-7 11-12 21-12 15 0 27 12 27 28 0 34-48 62-48 62z" fill="#ff5d73"/>
+        <path d="M110 76c-7 10-16 18-16 28a16 16 0 0 0 32 0c0-10-9-18-16-28z" fill="#fff" fill-opacity=".92"/>
+      </svg>
+    </div>
+    <div class="q-body">
+      <p class="q-num">คำถามสุดท้าย <span>5 / 5</span></p>
+      <h2 class="q-title">คุณมีความเชื่อใจ ในการใช้น้ำ<br>ในโรงเรียนมากขึ้นหรือไม่?</h2>
+      <div class="options levels" data-q="trust"></div>
+    </div>
+  </section>
+
+  <!-- ============ ขอบคุณ ============ -->
+  <section class="scene thanks" data-scene="thanks" data-mood="bright" data-voice="thanks">
+    <div class="thanks-art" aria-hidden="true">
+      <svg viewBox="0 0 200 230">
+        <defs><clipPath id="tyClip"><path d="M100 8C72 54 26 96 26 140a74 74 0 0 0 148 0c0-44-46-86-74-132z"/></clipPath></defs>
+        <path d="M100 8C72 54 26 96 26 140a74 74 0 0 0 148 0c0-44-46-86-74-132z" fill="#fff"/>
+        <g clip-path="url(#tyClip)"><g class="ty-fill">
+          <path class="drop-wave a" d="M-200 110c33-12 67-12 100 0s67 12 100 0 67-12 100 0 67 12 100 0V240H-200z" fill="#2bb5e6"/>
+          <path class="drop-wave b" d="M-200 116c33-8 67-8 100 0s67 8 100 0 67-8 100 0 67 8 100 0V240H-200z" fill="#0a86b0" fill-opacity=".4"/>
+        </g></g>
+        <path d="M100 8C72 54 26 96 26 140a74 74 0 0 0 148 0c0-44-46-86-74-132z" fill="none" stroke="#082b45" stroke-opacity=".12" stroke-width="3"/>
+        <circle cx="78" cy="140" r="6" fill="#082b45"/><circle cx="122" cy="140" r="6" fill="#082b45"/>
+        <path d="M84 162q16 14 32 0" fill="none" stroke="#082b45" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="66" cy="156" r="7" fill="#ff8fa0" fill-opacity=".6"/><circle cx="134" cy="156" r="7" fill="#ff8fa0" fill-opacity=".6"/>
+      </svg>
+    </div>
+    <div class="thanks-text">
+      <p class="kicker"><span class="dot"></span>ตอบครบแล้ว</p>
+      <h2 class="display sm">ขอบคุณ<span id="tyName"></span></h2>
+      <p class="lead">ทุกคำตอบของคุณ<br>ช่วยให้น้ำในโรงเรียนของเราดีขึ้น</p>
+      <p class="save-status" id="saveStatus"><span class="spinner"></span>กำลังบันทึกคำตอบ…</p>
+      <ul class="recap" id="recap"></ul>
+      <button class="btn ghost" type="button" data-restart>ให้เพื่อนตอบต่อในเครื่องนี้</button>
+    </div>
+  </section>
+
+  <!-- ============ จบ (ตอบว่าไม่เคย) ============ -->
+  <section class="scene thanks bye" data-scene="bye" data-mood="calm" data-voice="bye">
+    <div class="thanks-art" aria-hidden="true">
+      <svg viewBox="0 0 200 230">
+        <path d="M100 8C72 54 26 96 26 140a74 74 0 0 0 148 0c0-44-46-86-74-132z" fill="#bfe7f5"/>
+        <circle cx="78" cy="140" r="6" fill="#0b2b3a"/><circle cx="122" cy="140" r="6" fill="#0b2b3a"/>
+        <path d="M86 164q14 8 28 0" fill="none" stroke="#0b2b3a" stroke-width="5" stroke-linecap="round"/>
+        <g class="wave-hand"><path d="M170 60c8-6 18-2 18 8" fill="none" stroke="#0a9cc0" stroke-width="5" stroke-linecap="round"/><path d="M178 44c10-4 20 2 20 12" fill="none" stroke="#0a9cc0" stroke-width="5" stroke-linecap="round" stroke-opacity=".6"/></g>
+      </svg>
+    </div>
+    <div class="thanks-text">
+      <p class="kicker"><span class="dot"></span>จบแบบสอบถาม</p>
+      <h2 class="display sm">ขอบคุณที่สละเวลา<span class="tyName2"></span></h2>
+      <p class="lead">ไว้ลองใช้น้ำในโรงเรียนแล้ว<br>กลับมาเล่าให้เราฟังอีกครั้งนะ</p>
+      <p class="save-status" id="saveStatus2"><span class="spinner"></span>กำลังบันทึกคำตอบ…</p>
+      <button class="btn ghost" type="button" data-restart>ให้เพื่อนตอบต่อในเครื่องนี้</button>
+    </div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

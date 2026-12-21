@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>หลังบ้าน · แบบสอบถามการใช้น้ำในโรงเรียน</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4C22 20 12 31 12 42a20 20 0 0 0 40 0C52 31 42 20 32 4z' fill='%230a86b0'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Kanit:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    .viz-root {
+      color-scheme: light;
+      --surface-0: #f2f7f9;
+      --surface-1: #ffffff;
+      --surface-2: #eaf2f5;
+      --text-primary: #10242e;
+      --text-secondary: #56707c;
+      --text-tertiary: #7f97a2;
+      --line: #dbe6eb;
+      --series-1: #0a86b0;
+      --series-1-soft: #d6eef6;
+      --good: #0f8a4f; --good-bg: #e3f5ea;
+      --warn: #a15c00; --warn-bg: #fff1d9;
+      --bad: #c0392b; --bad-bg: #fde7e4;
+      --shadow: 0 1px 2px rgba(16,36,46,.06), 0 8px 24px -16px rgba(16,36,46,.25);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:where(:not([data-theme="light"])) .viz-root {
+        color-scheme: dark;
+        --surface-0: #0e1518; --surface-1: #162126; --surface-2: #1e2b31;
+        --text-primary: #e8f1f4; --text-secondary: #9fb4bd; --text-tertiary: #7a8f98;
+        --line: #26363d; --series-1: #3fb6d9; --series-1-soft: #1d3a45;
+        --good: #4cc98a; --good-bg: #183a2a; --warn: #f0b44c; --warn-bg: #3b2e14; --bad: #ff7b6b; --bad-bg: #3d1f1b;
+        --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -16px rgba(0,0,0,.6);
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "IBM Plex Sans Thai", system-ui, sans-serif; background: var(--surface-0); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
+    button, input { font: inherit; color: inherit; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 18px 60px; }
+    header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-bottom: 18px; }
+    .brand { display: flex; align-items: center; gap: 12px; flex: 1 1 320px; }
+    .brand .logo { width: 44px; height: 44px; border-radius: 12px; background: var(--series-1); display: grid; place-items: center; flex: none; }
+    .brand h1 { margin: 0; font-family: Kanit, sans-serif; font-weight: 600; font-size: 22px; line-height: 1.2; }
+    .brand p { margin: 2px 0 0; font-size: 13.5px; color: var(--text-secondary); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-1); cursor: pointer; font-size: 14px; font-weight: 500; text-decoration: none; color: var(--text-primary); transition: background .2s, border-color .2s; }
+    .btn:hover { border-color: var(--series-1); }
+    .btn.primary { background: var(--series-1); border-color: var(--series-1); color: #fff; }
+    .btn svg { flex: none; }
+    .btn.spin svg { animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .meta { width: 100%; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; color: var(--text-secondary); }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); display: inline-block; margin-right: 6px; box-shadow: 0 0 0 0 var(--good); animation: live 2s infinite; }
+    @keyframes live { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--good) 60%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
+    .meta label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    .banner { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: var(--warn-bg); color: var(--warn); margin-bottom: 18px; font-size: 14px; line-height: 1.55; }
+    .banner b { color: var(--text-primary); }
+    .banner code { background: rgba(0,0,0,.06); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+
+    .card { background: var(--surface-1); border-radius: 16px; box-shadow: var(--shadow); border: 1px solid var(--line); padding: 18px; }
+    .card h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+    .card .sub { margin: 0 0 14px; font-size: 13px; color: var(--text-secondary); }
+
+    /* เข้าสู่ระบบ */
+    .login { max-width: 400px; margin: 10vh auto 0; text-align: center; padding: 28px; }
+    .login h2 { font-family: Kanit, sans-serif; font-weight: 600; font-size: 24px; }
+    .login input { width: 100%; min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); padding: 0 14px; font-size: 17px; margin: 10px 0 12px; text-align: center; letter-spacing: .1em; }
+    .login input:focus { outline: 2px solid var(--series-1); outline-offset: 1px; }
+    .login .btn { width: 100%; justify-content: center; min-height: 46px; font-size: 16px; }
+    .login .err { color: var(--bad); font-size: 14px; min-height: 20px; margin: 10px 0 0; }
+
+    /* ตัวเลขหลัก */
+    .kpis { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+    .kpi { padding: 16px 18px; }
+    .kpi .label { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+    .kpi .value { font-family: Kanit, sans-serif; font-weight: 600; font-size: 34px; line-height: 1.15; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi .value small { font-family: "IBM Plex Sans Thai", sans-serif; font-size: 14px; font-weight: 500; color: var(--text-secondary); margin-left: 4px; }
+    .kpi .foot { font-size: 12.5px; color: var(--text-tertiary); margin-top: 2px; }
+    .kpi.hero { background: var(--series-1); border-color: transparent; color: #fff; position: relative; overflow: hidden; }
+    .kpi.hero .label, .kpi.hero .foot, .kpi.hero .value small { color: rgba(255,255,255,.85); }
+    .kpi.hero .value { font-size: 52px; }
+    .kpi.hero::after { content: ""; position: absolute; right: -30px; bottom: -40px; width: 140px; height: 170px; background: rgba(255,255,255,.12); clip-path: path("M70 0C50 40 0 80 0 115a70 70 0 0 0 140 0C140 80 90 40 70 0z"); }
+    .kpi.hero.bump .value { animation: bump .8s ease; }
+    @keyframes bump { 40% { transform: scale(1.12); } }
+
+    /* ก่อน-หลัง */
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .phase { padding: 16px 18px; }
+    .phase h3 { margin: 0 0 12px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .phase h3 .pill { font-size: 12px; padding: 2px 9px; border-radius: 99px; background: var(--surface-2); color: var(--text-secondary); font-weight: 500; }
+    .stat-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+    .stat-row:first-of-type { border-top: 0; padding-top: 0; }
+    .stat-row .t { font-size: 14px; }
+    .stat-row .n { font-family: Kanit, sans-serif; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+    .stat-row .n small { font-size: 14px; color: var(--text-secondary); }
+    .stat-row .track { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+    .stat-row .track i { display: block; height: 100%; border-radius: 99px; background: var(--series-1); width: 0; transition: width .9s cubic-bezier(.2,.8,.2,1); }
+    .stat-row .d { grid-column: 1 / -1; font-size: 12px; color: var(--text-tertiary); }
+
+    /* กราฟแท่ง */
+    .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px; }
+    .bars { display: flex; flex-direction: column; gap: 10px; }
+    .bar { display: grid; grid-template-columns: minmax(120px, 42%) 1fr 74px; gap: 10px; align-items: center; font-size: 14px; border-radius: 8px; padding: 2px 4px; margin: 0 -4px; cursor: default; }
+    .bar:hover { background: var(--surface-2); }
+    .bar .bl { color: var(--text-primary); line-height: 1.3; }
+    .bar .bt { height: 16px; position: relative; }
+    .bar .bt i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; min-width: 0; border-radius: 0 4px 4px 0; background: var(--series-1); transition: width .9s cubic-bezier(.2,.8,.2,1); }
+    .bar .bt i.zero { background: transparent; }
+    .bar .bt::before { content: ""; position: absolute; left: 0; top: -3px; bottom: -3px; width: 1px; background: var(--line); }
+    .bar .bv { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-primary); font-weight: 600; white-space: nowrap; }
+    .bar .bv small { color: var(--text-secondary); font-weight: 400; margin-left: 4px; }
+    .empty { font-size: 14px; color: var(--text-tertiary); padding: 12px 0; }
+
+    /* รายวัน */
+    .cols { display: flex; align-items: flex-end; gap: 6px; height: 160px; padding-top: 18px; border-bottom: 1px solid var(--line); }
+    .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; cursor: default; }
+    .col i { width: 100%; max-width: 34px; background: var(--series-1); border-radius: 4px 4px 0 0; height: 0; transition: height .9s cubic-bezier(.2,.8,.2,1); }
+    .col span { position: absolute; top: -18px; font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+    .col:hover i { filter: brightness(1.12); }
+    .col-labels { display: flex; gap: 6px; margin-top: 6px; }
+    .col-labels span { flex: 1; text-align: center; font-size: 11px; color: var(--text-tertiary); white-space: nowrap; overflow: hidden; }
+
+    /* ตาราง */
+    .table-card { margin-top: 12px; }
+    .table-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .search { min-height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); padding: 0 12px; min-width: 240px; }
+    .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 980px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 600; font-size: 12.5px; color: var(--text-secondary); position: sticky; top: 0; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    tr.new td { animation: flash 2.5s ease; }
+    @keyframes flash { from { background: var(--series-1-soft); } }
+    td.num { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text-secondary); }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .tag.ok { background: var(--good-bg); color: var(--good); }
+    .tag.end { background: var(--surface-2); color: var(--text-secondary); }
+    .more { display: block; margin: 12px auto 0; }
+
+    #tip { position: fixed; z-index: 50; pointer-events: none; background: var(--text-primary); color: var(--surface-1); font-size: 13px; padding: 7px 10px; border-radius: 8px; box-shadow: var(--shadow); opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; max-width: 260px; }
+    #tip.on { opacity: 1; transform: none; }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 30px); background: var(--good); color: #fff; padding: 10px 18px; border-radius: 99px; font-weight: 600; font-size: 14px; opacity: 0; transition: .35s; z-index: 60; box-shadow: var(--shadow); }
+    .toast.on { opacity: 1; transform: translate(-50%, 0); }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 960px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .kpi.hero { grid-column: 1 / -1; }
+    }
+    @media (max-width: 720px) {
+      .compare, .grid2 { grid-template-columns: 1fr; }
+      .bar { grid-template-columns: minmax(100px, 40%) 1fr 70px; }
+    }
+  </style>
+</head>
+<body class="viz-root">
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <div class="logo"><svg viewBox="0 0 24 32" width="20" height="26"><path d="M12 1C8 8 2 14 2 20.5a10 10 0 0 0 20 0C22 14 16 8 12 1z" fill="#fff"/></svg></div>
+        <div>
+          <h1>หลังบ้าน · แบบสอบถามการใช้น้ำ</h1>
+          <p>ผลแบบสอบถามความพึงพอใจในการใช้น้ำในโรงเรียน</p>
+        </div>
+      </div>
+      <div class="actions" id="actions" hidden>
+        <button class="btn" id="refreshBtn" type="button"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>รีเฟรช</button>
+        <button class="btn" id="csvBtn" type="button"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 4v11m-5-5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>ดาวน์โหลด CSV</button>
+        <a class="btn" id="sheetBtn" target="_blank" rel="noopener" hidden>เปิด Google Sheet</a>
+        <a class="btn" href="./" target="_blank" rel="noopener">เปิดหน้าแบบสอบถาม</a>
+        <button class="btn" id="logoutBtn" type="button" hidden>ออกจากระบบ</button>
+      </div>
+      <div class="meta" id="meta" hidden>
+        <span><span class="live-dot"></span><span id="updated">กำลังโหลด…</span></span>
+        <label><input type="checkbox" id="autoRefresh" checked> อัปเดตอัตโนมัติทุก 30 วินาที</label>
+      </div>
+    </header>
+
+    <div class="banner" id="demoBanner" hidden>
+      <svg viewBox="0 0 24 24" width="20" height="20" style="flex:none;margin-top:2px"><path d="M12 3l10 18H2L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5m0 3v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <div><b>โหมดทดลอง:</b> ยังไม่ได้เชื่อม Google Sheets หน้านี้จึงแสดงเฉพาะคำตอบที่ทำในเบราว์เซอร์เครื่องนี้
+        ทำตามขั้นตอนใน <code>survey/README.md</code> แล้วใส่ URL ลงใน <code>survey/config.js</code> เพื่อเก็บคำตอบจากทุกเครื่องรวมกัน</div>
+    </div>
+
+    <!-- เข้าสู่ระบบ -->
+    <form class="card login" id="loginCard" hidden>
+      <h2>เข้าสู่หลังบ้าน</h2>
+      <p class="sub">ใส่รหัสผ่าน (ADMIN_KEY ที่ตั้งไว้ใน Apps Script)</p>
+      <input type="password" id="keyInput" placeholder="รหัสผ่าน" autocomplete="current-password" required>
+      <button class="btn primary" type="submit" id="loginBtn">เข้าสู่ระบบ</button>
+      <p class="err" id="loginErr"></p>
+    </form>
+
+    <!-- แดชบอร์ด -->
+    <section id="dash" hidden>
+      <div class="kpis">
+        <div class="card kpi hero" id="kTotalCard"><div class="label">ผู้ตอบทั้งหมด</div><div class="value" id="kTotal">0<small>คน</small></div><div class="foot" id="kTotalFoot">&nbsp;</div></div>
+        <div class="card kpi"><div class="label">ตอบวันนี้</div><div class="value" id="kToday">0<small>คน</small></div><div class="foot" id="kTodayFoot">&nbsp;</div></div>
+        <div class="card kpi"><div class="label">ตอบครบ 5 ข้อ</div><div class="value" id="kDone">0<small>คน</small></div><div class="foot" id="kDoneFoot">&nbsp;</div></div>
+        <div class="card kpi"><div class="label">ไม่เคยใช้น้ำ (จบที่ข้อ 1)</div><div class="value" id="kNo">0<small>คน</small></div><div class="foot" id="kNoFoot">&nbsp;</div></div>
+        <div class="card kpi"><div class="label">ใช้เวลาตอบ (มัธยฐาน)</div><div class="value" id="kTime">–</div><div class="foot">นับจากกดเริ่มจนส่งคำตอบ</div></div>
+      </div>
+
+      <div class="compare">
+        <div class="card phase">
+          <h3>ก่อนรู้ผลตรวจน้ำ <span class="pill">ข้อ 2–3</span></h3>
+          <div class="stat-row" id="sClean"></div>
+          <div class="stat-row" id="sDrink"></div>
+        </div>
+        <div class="card phase">
+          <h3>หลังรู้ผลตรวจน้ำ <span class="pill">ข้อ 4–5</span></h3>
+          <div class="stat-row" id="sSafer"></div>
+          <div class="stat-row" id="sTrust"></div>
+        </div>
+      </div>
+
+      <div class="grid2" id="qCharts"></div>
+
+      <div class="card"><h2>จำนวนผู้ตอบรายวัน</h2><p class="sub">14 วันล่าสุด</p><div class="cols" id="byDay"></div><div class="col-labels" id="byDayLabels"></div></div>
+
+      <div class="card table-card">
+        <div class="table-head">
+          <div><h2>รายการคำตอบ</h2><p class="sub" id="tblSub" style="margin:0">ใหม่สุดอยู่บน</p></div>
+          <input class="search" id="search" type="search" placeholder="ค้นหาชื่อ นามสกุล หรือชั้น">
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>#</th><th>เวลา</th><th>ชื่อ - นามสกุล</th><th>ชั้น/ห้อง</th><th>1. เคยใช้</th><th>2. สะอาดแค่ไหน</th><th>3. น้ำกรองดื่มได้ไหม</th><th>4. ปลอดภัยขึ้นไหม</th><th>5. เชื่อใจมากขึ้นไหม</th><th>สถานะ</th><th>เวลาตอบ</th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <button class="btn more" id="moreBtn" type="button" hidden>แสดงเพิ่ม</button>
+      </div>
+    </section>
+  </div>
+  <div id="tip" role="tooltip"></div>
+  <div class="toast" id="toast"></div>
+
+  <script src="config.js"></script>
+  <script src="questions.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
