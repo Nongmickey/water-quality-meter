@@ -31,8 +31,8 @@
   };
   // ความยาวไฟล์เสียง (วินาที) ใช้คุมจังหวะเรื่องเล่า
   const DUR = {
-    info: 5.7, i1: 4.4, i2: 6.1, i3: 6.7, i4: 6.6, q1: 4.8, q2: 6.6, q3: 7.8,
-    r1: 4.5, r2: 7.5, r3: 6.8, r4: 6.5, r5: 5.6, r6: 8.5, q4: 7.2, q5: 6.5, thanks: 7.4, bye: 7.0
+    info: 6.4, i1: 4.9, i2: 6.9, i3: 7.5, i4: 7.4, q1: 5.4, q2: 7.4, q3: 8.7,
+    r1: 5.1, r2: 8.4, r3: 7.6, r4: 7.3, r5: 6.3, r6: 9.5, q4: 8.1, q5: 7.2, thanks: 8.3, bye: 7.8
   };
 
   /* ---------------- สถานะ ---------------- */
@@ -87,19 +87,19 @@
       const lfo = ctx.createOscillator(); lfo.frequency.value = 0.13;
       const lfoG = ctx.createGain(); lfoG.gain.value = 260; lfo.connect(lfoG); lfoG.connect(bp.frequency);
       n.connect(bp); bp.connect(calm); n.start(); lfo.start();
-      this.moods.calm = { g: calm, level: 0.22 };
+      this.moods.calm = { g: calm, level: 0.12 };
 
       // dark: เสียงต่ำหลอนๆ
       const dark = mk();
-      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 220; lp.Q.value = 6;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 160; lp.Q.value = 2;
       [55, 55.6, 82.4].forEach((f, i) => {
-        const o = ctx.createOscillator(); o.type = i === 2 ? "triangle" : "sawtooth"; o.frequency.value = f;
+        const o = ctx.createOscillator(); o.type = "triangle"; o.frequency.value = f;
         const g = ctx.createGain(); g.gain.value = i === 2 ? 0.12 : 0.22; o.connect(g); g.connect(lp); o.start();
       });
       const lfo2 = ctx.createOscillator(); lfo2.frequency.value = 0.08;
-      const lfo2G = ctx.createGain(); lfo2G.gain.value = 120; lfo2.connect(lfo2G); lfo2G.connect(lp.frequency); lfo2.start();
+      const lfo2G = ctx.createGain(); lfo2G.gain.value = 60; lfo2.connect(lfo2G); lfo2G.connect(lp.frequency); lfo2.start();
       lp.connect(dark);
-      this.moods.dark = { g: dark, level: 0.5 };
+      this.moods.dark = { g: dark, level: 0.35 };
 
       // bright: คอร์ดสว่างนุ่มๆ
       const bright = mk();
@@ -110,14 +110,14 @@
         const tg = ctx.createGain(); tg.gain.value = 0.035; t.connect(tg); tg.connect(g.gain);
         o.connect(g); g.connect(bright); o.start(); t.start();
       });
-      this.moods.bright = { g: bright, level: 0.5 };
+      this.moods.bright = { g: bright, level: 0.3 };
     },
 
     applyOn() {
       if (!this.ctx) return;
       const t = this.ctx.currentTime;
       this.bus.gain.cancelScheduledValues(t);
-      this.bus.gain.setTargetAtTime(this.on ? 0.55 : 0, t, 0.3);
+      this.bus.gain.setTargetAtTime(this.on ? 0.5 : 0, t, 0.3);
       this.setMood(this.mood, true);
     },
 
@@ -142,7 +142,7 @@
       [0, 0.22].forEach((dt, i) => {
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = "sine"; o.frequency.setValueAtTime(62, t + dt); o.frequency.exponentialRampToValueAtTime(38, t + dt + 0.18);
-        g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(i ? 0.35 : 0.5, t + dt + 0.02);
+        g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(i ? 0.18 : 0.26, t + dt + 0.03);
         g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.25);
         o.connect(g); g.connect(this.bus); o.start(t + dt); o.stop(t + dt + 0.3);
       });
@@ -159,11 +159,11 @@
         g.gain.exponentialRampToValueAtTime(0.0001, t + at + len);
         o.connect(g); g.connect(ctx.destination); o.start(t + at); o.stop(t + at + len + 0.05);
       };
-      if (type === "tap") tone(520, 880, 0, 0.14, 0.16);
-      if (type === "pick") { tone(660, 990, 0, 0.12, 0.18); tone(990, 1320, 0.07, 0.16, 0.12); }
-      if (type === "drop") tone(1200, 380, 0, 0.22, 0.2);
-      if (type === "chime") [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, f * 1.001, i * 0.11, 0.9, 0.12));
-      if (type === "sting") { tone(110, 70, 0, 0.9, 0.28, "sawtooth"); tone(116, 72, 0, 0.9, 0.18, "sawtooth"); }
+      if (type === "tap") tone(520, 780, 0, 0.12, 0.08);
+      if (type === "pick") { tone(660, 880, 0, 0.14, 0.1); tone(880, 1175, 0.08, 0.2, 0.07); }
+      if (type === "drop") tone(1100, 420, 0, 0.25, 0.12);
+      if (type === "chime") [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, f * 1.001, i * 0.12, 1.1, 0.07));
+      if (type === "sting") { tone(110, 70, 0, 1.2, 0.16, "triangle"); tone(116, 72, 0, 1.2, 0.1, "triangle"); }
     },
 
     // เล่นเสียงบรรยาย คืน Promise ที่จบเมื่อพูดจบ (หรือทันทีถ้าปิดเสียง)
@@ -212,7 +212,7 @@
       if (!this.ctx) return;
       const t = this.ctx.currentTime;
       this.bus.gain.cancelScheduledValues(t);
-      this.bus.gain.setTargetAtTime(this.on ? (on ? 0.28 : 0.55) : 0, t, 0.25);
+      this.bus.gain.setTargetAtTime(this.on ? (on ? 0.18 : 0.5) : 0, t, 0.4);
     },
 
     toggle() {
