@@ -8,31 +8,13 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  // ข้อความที่เสียงบรรยายพูด (ใช้กับเสียงสำรองของเครื่อง ถ้าไฟล์เสียงเล่นไม่ได้)
-  const SAY = {
-    info: "ก่อนเริ่ม ขอรู้จักคุณสักนิด กรอกชื่อ นามสกุล และชั้นเรียนได้เลย",
-    i1: "ทุกวันที่โรงเรียน เราใช้น้ำกันจนเคยชิน",
-    i2: "ล้างมือ ล้างหน้า เติมน้ำใส่ขวด แล้วยกดื่ม โดยไม่ทันได้คิด",
-    i3: "แบบสอบถามนี้ ทำขึ้นเพื่อเก็บข้อมูล ความพึงพอใจในการใช้น้ำในโรงเรียน",
-    i4: "มีแค่ห้าคำถาม ใช้เวลาไม่ถึงสองนาที ตอบตามที่รู้สึกจริงๆ ได้เลย",
-    q1: "คำถามแรก คุณเคยใช้น้ำ บริเวณต่างๆ ของโรงเรียนไหม",
-    q2: "น้ำที่ดูใส อาจมีสิ่งที่ตาเรามองไม่เห็น แล้วคุณคิดว่า น้ำในโรงเรียนสะอาดแค่ไหน",
-    q3: "ยิ่งเป็นน้ำกรอง ที่เราดื่มกันทุกวัน คุณคิดว่ามันสะอาดมากพอ ที่คุณจะกล้าดื่มไหม",
-    r1: "แต่ความจริงเป็นอย่างไร เราไม่อยากให้ใครต้องเดา",
-    r2: "เราจึงสร้างเครื่องวัดคุณภาพน้ำ แล้วเก็บตัวอย่างน้ำ จากหกจุดทั่วโรงเรียน",
-    r3: "เครื่องจะวัดค่าความเป็นกรดด่าง ปริมาณสารที่ละลายในน้ำ และอุณหภูมิของน้ำ",
-    r4: "จากนั้น ให้เอไอ ตรวจสอบและวิเคราะห์ผลอย่างละเอียด เทียบกับเกณฑ์มาตรฐาน",
-    r5: "ผลการตรวจทั้งหกจุด ได้คะแนนเฉลี่ย แปดสิบแปด จากหนึ่งร้อยคะแนน",
-    r6: "สรุปได้ว่า น้ำในโรงเรียนของเรา มีคุณภาพดีมาก และปลอดภัยสำหรับการอุปโภคบริโภค",
-    q4: "เมื่อรู้ผลแล้ว ตอนนี้คุณคิดว่า น้ำที่ผ่านการวัดแล้ว มีความปลอดภัยขึ้นหรือไม่",
-    q5: "คำถามสุดท้าย คุณมีความเชื่อใจ ในการใช้น้ำในโรงเรียนมากขึ้นหรือไม่",
-    thanks: "ขอบคุณมาก ที่ร่วมตอบแบบสอบถาม ทุกคำตอบของคุณ ช่วยให้น้ำในโรงเรียนของเราดีขึ้น",
-    bye: "ขอบคุณที่สละเวลานะ ไว้ลองใช้น้ำในโรงเรียนแล้ว กลับมาเล่าให้เราฟังอีกครั้ง"
-  };
-  // ความยาวไฟล์เสียง (วินาที) ใช้คุมจังหวะเรื่องเล่า
+  // เพลงพื้นหลัง: ความยาวช่วงวน (วินาที) = 16 ห้อง ที่ 78 BPM
+  const MUSIC_URL = "assets/music/chill.mp3?v=1";
+  const MUSIC_LOOP = 49.2308;
+  // เวลาอ่านของแต่ละฉาก (วินาที) ใช้คุมจังหวะเรื่องเล่า
   const DUR = {
-    info: 5.7, i1: 5.3, i2: 6.8, i3: 7.2, i4: 6.9, q1: 6.1, q2: 8.5, q3: 12.6,
-    r1: 7.3, r2: 7.8, r3: 8.1, r4: 11.6, r5: 8.1, r6: 15.4, q4: 6.9, q5: 6.4, thanks: 7.9, bye: 5.9
+    info: 5.7, i1: 4.4, i2: 6.1, i3: 6.7, i4: 6.6, q1: 4.8, q2: 6.6, q3: 7.8,
+    r1: 4.5, r2: 7.5, r3: 6.8, r4: 6.5, r5: 5.6, r6: 8.5, q4: 7.2, q5: 6.5, thanks: 7.4, bye: 7.0
   };
 
   /* ---------------- สถานะ ---------------- */
@@ -44,11 +26,10 @@
   resetState();
 
   /* =========================================================
-     เสียง: เสียงบรรยาย + เสียงบรรยากาศ (สร้างด้วย Web Audio)
+     เสียง: เพลงพื้นหลัง + เสียงเอฟเฟกต์ (Web Audio)
      ========================================================= */
   const Sound = {
     on: localStorage.getItem("ws_sound") !== "off",
-    el: new Audio(),
     ctx: null,
     bus: null,
     moods: {},
@@ -62,8 +43,6 @@
         try { this.ctx = new AC(); this.buildAmbient(); } catch (e) { this.ctx = null; }
       }
       if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
-      this.el.preload = "auto";
-      this.el.setAttribute("playsinline", "");
       this.applyOn();
     },
 
@@ -75,42 +54,29 @@
       return buf;
     },
 
+    // เพลงพื้นหลังแนวชิล (แต่งขึ้นเอง ไม่ติดลิขสิทธิ์) วนต่อเนื่องไม่มีสะดุด
+    // ฉากหลอน: เพลงจะอู้อี้เหมือนอยู่ใต้น้ำ / ฉากเฉลยผล: เพลงใสขึ้น
     buildAmbient() {
       const ctx = this.ctx;
       this.bus = ctx.createGain(); this.bus.gain.value = 0; this.bus.connect(ctx.destination);
-      const mk = () => { const g = ctx.createGain(); g.gain.value = 0; g.connect(this.bus); return g; };
-
-      // calm: เสียงน้ำไหลเบาๆ
-      const calm = mk();
-      const n = ctx.createBufferSource(); n.buffer = this.noiseBuffer(4); n.loop = true;
-      const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 700; bp.Q.value = 0.7;
-      const lfo = ctx.createOscillator(); lfo.frequency.value = 0.13;
-      const lfoG = ctx.createGain(); lfoG.gain.value = 260; lfo.connect(lfoG); lfoG.connect(bp.frequency);
-      n.connect(bp); bp.connect(calm); n.start(); lfo.start();
-      this.moods.calm = { g: calm, level: 0.12 };
-
-      // dark: เสียงต่ำหลอนๆ
-      const dark = mk();
-      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 160; lp.Q.value = 2;
-      [55, 55.6, 82.4].forEach((f, i) => {
-        const o = ctx.createOscillator(); o.type = "triangle"; o.frequency.value = f;
-        const g = ctx.createGain(); g.gain.value = i === 2 ? 0.12 : 0.22; o.connect(g); g.connect(lp); o.start();
-      });
-      const lfo2 = ctx.createOscillator(); lfo2.frequency.value = 0.08;
-      const lfo2G = ctx.createGain(); lfo2G.gain.value = 60; lfo2.connect(lfo2G); lfo2G.connect(lp.frequency); lfo2.start();
-      lp.connect(dark);
-      this.moods.dark = { g: dark, level: 0.35 };
-
-      // bright: คอร์ดสว่างนุ่มๆ
-      const bright = mk();
-      [261.63, 329.63, 392, 523.25].forEach((f, i) => {
-        const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = f;
-        const g = ctx.createGain(); g.gain.value = 0.05;
-        const t = ctx.createOscillator(); t.frequency.value = 0.18 + i * 0.07;
-        const tg = ctx.createGain(); tg.gain.value = 0.035; t.connect(tg); tg.connect(g.gain);
-        o.connect(g); g.connect(bright); o.start(); t.start();
-      });
-      this.moods.bright = { g: bright, level: 0.3 };
+      this.filter = ctx.createBiquadFilter(); this.filter.type = "lowpass"; this.filter.frequency.value = 6000; this.filter.Q.value = 0.5;
+      this.music = ctx.createGain(); this.music.gain.value = 0.55;
+      this.filter.connect(this.music); this.music.connect(this.bus);
+      fetch(MUSIC_URL)
+        .then((r) => r.arrayBuffer())
+        .then((buf) => new Promise((ok, bad) => ctx.decodeAudioData(buf, ok, bad)))
+        .then((audio) => {
+          const src = ctx.createBufferSource();
+          src.buffer = audio; src.loop = true;
+          src.loopStart = 0; src.loopEnd = Math.min(MUSIC_LOOP, audio.duration);
+          src.connect(this.filter); src.start();
+        })
+        .catch(() => {});
+      this.moods = {
+        calm: { freq: 6000, level: 0.55 },
+        dark: { freq: 420, level: 0.5 },
+        bright: { freq: 16000, level: 0.6 }
+      };
     },
 
     applyOn() {
@@ -124,13 +90,12 @@
     setMood(m, force) {
       if (m === this.mood && !force) return;
       this.mood = m;
-      if (this.ctx) {
-        const t = this.ctx.currentTime;
-        for (const k in this.moods) {
-          const md = this.moods[k];
-          md.g.gain.cancelScheduledValues(t);
-          md.g.gain.setTargetAtTime(k === m ? md.level : 0, t, 0.8);
-        }
+      if (this.ctx && this.filter) {
+        const t = this.ctx.currentTime, md = this.moods[m] || this.moods.calm;
+        this.filter.frequency.cancelScheduledValues(t);
+        this.filter.frequency.setTargetAtTime(md.freq, t, 0.9);
+        this.music.gain.cancelScheduledValues(t);
+        this.music.gain.setTargetAtTime(md.level, t, 0.9);
       }
       clearInterval(this.heartTimer);
       if (m === "dark") this.heartTimer = setInterval(() => this.heartbeat(), 1400);
@@ -166,59 +131,13 @@
       if (type === "sting") { tone(110, 70, 0, 1.2, 0.16, "triangle"); tone(116, 72, 0, 1.2, 0.1, "triangle"); }
     },
 
-    // เล่นเสียงบรรยาย คืน Promise ที่จบเมื่อพูดจบ (หรือทันทีถ้าปิดเสียง)
-    narrate(key) {
-      const token = ++this.narrToken;
-      this.stopNarration(true);
-      if (!this.on || !key) return Promise.resolve("off");
-      return new Promise((resolve) => {
-        let done = false;
-        const finish = (why) => { if (done) return; done = true; this.duck(false); cleanup(); resolve(why); };
-        const onEnd = () => finish("ended");
-        const onErr = () => { if (token === this.narrToken) this.speak(key).then(() => finish("tts")); else finish("cancel"); };
-        const cleanup = () => { this.el.removeEventListener("ended", onEnd); this.el.removeEventListener("error", onErr); };
-        this.el.addEventListener("ended", onEnd);
-        this.el.addEventListener("error", onErr);
-        this._cancel = () => finish("cancel");
-        this.el.src = "assets/voice/" + key + ".mp3?v=4";
-        this.duck(true);
-        const p = this.el.play();
-        if (p && p.catch) p.catch((e) => { if (e && e.name === "AbortError") return finish("cancel"); onErr(); });
-      });
-    },
-
-    // เสียงสำรอง: ใช้เสียงอ่านภาษาไทยของเครื่อง
-    speak(key) {
-      return new Promise((resolve) => {
-        const synth = window.speechSynthesis;
-        if (!synth || !SAY[key]) return resolve();
-        const v = synth.getVoices().find((x) => /^th/i.test(x.lang));
-        if (!v) return resolve();
-        const u = new SpeechSynthesisUtterance(SAY[key]);
-        u.lang = "th-TH"; u.voice = v; u.rate = 1;
-        u.onend = u.onerror = () => resolve();
-        synth.cancel(); synth.speak(u);
-      });
-    },
-
-    stopNarration(silent) {
-      try { this.el.pause(); } catch (e) {}
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
-      if (this._cancel) { const c = this._cancel; this._cancel = null; c(); }
-      if (!silent) this.narrToken++;
-    },
-
-    duck(on) {
-      if (!this.ctx) return;
-      const t = this.ctx.currentTime;
-      this.bus.gain.cancelScheduledValues(t);
-      this.bus.gain.setTargetAtTime(this.on ? (on ? 0.18 : 0.5) : 0, t, 0.4);
-    },
+    // ไม่มีเสียงบรรยายแล้ว (ใช้เพลงพื้นหลังแทน) คงฟังก์ชันไว้ให้จังหวะเรื่องเล่าทำงานเหมือนเดิม
+    narrate() { return Promise.resolve("off"); },
+    stopNarration() {},
 
     toggle() {
       this.on = !this.on;
       localStorage.setItem("ws_sound", this.on ? "on" : "off");
-      if (!this.on) this.stopNarration();
       this.applyOn();
       return this.on;
     }
@@ -708,7 +627,6 @@
   $("#startBtn").addEventListener("click", () => {
     Sound.unlock();
     Sound.sfx("drop");
-    prefetchVoices();
     next();
   });
   backBtn.addEventListener("click", back);
@@ -759,12 +677,7 @@
     }
   });
 
-  function prefetchVoices() {
-    Object.keys(DUR).forEach((k) => { fetch("assets/voice/" + k + ".mp3?v=4").catch(() => {}); });
-  }
-
   window.addEventListener("online", flushQueue);
-  if (window.speechSynthesis) window.speechSynthesis.getVoices();
 
   /* ---------------- เริ่ม ---------------- */
   buildReveal();
