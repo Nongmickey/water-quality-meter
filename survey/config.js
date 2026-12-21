@@ -5,5 +5,5 @@
 //
 // ถ้า API_URL ยังว่าง แบบสอบถามจะยังใช้ได้ แต่คำตอบจะถูกเก็บไว้ในเครื่องที่ตอบเท่านั้น (โหมดทดลอง)
 window.SURVEY_CONFIG = {
-  API_URL: ""
+  API_URL: "https://script.google.com/macros/s/AKfycbx-ZW6C94WCDNb9OF5uiOKdYiw-jGX4W71p7IXDmSm-oc6RMh6daAdeAyBlJwtoJ8aTaQ/exec"
 };
